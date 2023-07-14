@@ -1,8 +1,23 @@
 from flask import Flask, request, json
+from flask_cors import CORS, cross_origin
 from services.web3_service import Web3Service
 from utils.consts import AjiraPayStreamConsts
+from services.logger_service import LoggerService
+import asyncio
+import traceback
+from web3 import Web3
 
 app = Flask(__name__)
+
+logger_service = LoggerService()
+
+headers = [
+    'Access-Control-Allow-Headers',
+    'Content-Type',
+    'Access-Control-Allow-Headers'
+]
+
+CORS(app, allow_headers=headers, supports_credentials = False, resources={r"/api/*": {"origins": "*"}}) 
 
 kava_evm_testnet_stream_contract = Web3Service.get_stream_contract_by_chain(
     chain=AjiraPayStreamConsts.KAVA_EVM_TESNET_CHAIN_ID)
@@ -14,6 +29,69 @@ stream_types = {
     'outgoing': 'outgoing',
     'incoming': 'incoming'
 }
+
+def handle_new_stream_creation_event(event):
+    try:
+        result = json.loads(Web3.toJSON(event))
+        streamData = {
+            'tx_hash': result['transactionHash'],
+            'streamId': result['args']['streamId'],
+            'sender': result['args']['sender'],
+            'recipient': result['args']['recipient'],
+            'tokenAddress': result['args']['tokenAddress'],
+            'startTime': result['args']['startTime'],
+            'stopTime': result['args']['stopTime'],
+            'createdAt': result['args']['createdAt']
+        }
+        #send this data to db 
+        #alert on slack
+        #
+        if streamData:
+            print("NEW STREAM CREATED", streamData)
+        else:
+            print("No stream data")
+        
+    except:
+        traceback.print_exc()
+
+async def listen_to_new_testnet_stream_creation(event_filter, poll_interval):
+    try:
+        while True:
+            for InitiateCreeateStream in event_filter.get_new_entries():
+                handle_new_stream_creation_event(InitiateCreeateStream)
+            await asyncio.sleep(poll_interval)
+    except asyncio.CancelledError as e:
+        traceback.print_exc()
+        #logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+
+    except asyncio.TimeoutError as e:
+        traceback.print_exc()
+        #logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+
+    except Exception as e:
+        traceback.print_exc()
+        #logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+
+def handle_contract_events():
+    print("Fetching contract event data...")
+    new_stream_testnet_event_filter = kava_evm_testnet_stream_contract.events.InitiateCreeateStream.createFilter(fromBlock='latest')
+    loop = asyncio.get_event_loop()
+    try:
+        loop.run_until_complete(
+            asyncio.gather(
+                listen_to_new_testnet_stream_creation(new_stream_testnet_event_filter, 2),
+            )
+        )
+    except asyncio.TimeoutError:
+        print("Timeout error")
+        traceback.print_exc()
+
+    except:
+        traceback.print_exc()
+
+    finally:
+        loop.close()
+
 @app.route('/')
 def home():
     return {
@@ -63,20 +141,20 @@ def get_user_stream_data():
         if total_user_streams and total_user_streams > 0:
             for index in range(0, int(total_user_streams)):
                 stream_data = kava_evm_testnet_stream_contract.functions.userPaymentStreams(user, index).call()
-                print(stream_data)
+                #print(stream_data)
                 if stream_data is not None:
                         stream_info = {
                             #streamId, deposit, , ratePerSecond, remainingBalance, createdAt, startTime, stopTime, recipient, sender, tokenAddress, isEntity
-                            'id': stream_data[0], 
+                            'streamId': stream_data[0], 
                             'deposit': stream_data[1],
-                            'remaining_balance': stream_data[3],
-                            'token_address': stream_data[9],
-                            'sender': stream_data[8],
+                            'ratePerSecond': stream_data[2],
+                            'remainingBalance': stream_data[3],
+                            'createdAt': stream_data[4],
+                            'startTime': stream_data[5],
+                            'stopTime': stream_data[6],
                             'recipient': stream_data[7],
-                            'rate_per_second': stream_data[2],
-                            'created_at': stream_data[4],
-                            'start_time': stream_data[5],
-                            'stop_time': stream_data[6],
+                            'sender': stream_data[8],
+                            'tokenAddress': stream_data[9],
                             'isEntity': stream_data[10],
                             'type': stream_types['outgoing'] if stream_data[8] == user else stream_types['incoming']
                         }

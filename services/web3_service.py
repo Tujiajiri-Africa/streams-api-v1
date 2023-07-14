@@ -17,15 +17,18 @@ class Web3Service(object):
         if chain == chains['mainnet']:
             return AjiraPayStreamConsts.kava_evm_mainnet_rpc
         elif chain == chains['testnet']:
-            return AjiraPayStreamConsts.kava_evm_testnet_rpc
+            return AjiraPayStreamConsts.kava_evm_tesnet_archive_websocket_archive
         else:
             return None
     
     @staticmethod
     def get_web3_service_by_chain(chain):
         rpc = Web3Service.get_kava_evm_rpc_by_chain(chain=chain)
-        if rpc is not None:
-            return Web3(Web3.HTTPProvider(rpc))
+        try:
+            if rpc is not None:
+                return Web3(Web3.WebsocketProvider(rpc))
+        except:
+            traceback.print_exc()
         else:
             return None
         
