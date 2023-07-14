@@ -1,14 +1,20 @@
 from flask import Flask, request, json
+from services.web3_service import Web3Service
+from utils.consts import AjiraPayStreamConsts
 
 app = Flask(__name__)
 
+kava_evm_testnet_web3_service = Web3Service.get_web3_service_by_chain(chain=AjiraPayStreamConsts.KAVA_EVM_TESNET_CHAIN_ID)
+kava_evm_mainnet_web3_service = Web3Service.get_web3_service_by_chain(chain=AjiraPayStreamConsts.KAVA_EVM_MAINNET_CHAIN_ID)
+
 @app.route('/')
 def home():
-    return 'Ok'
+    return {
+        'status': 'Active'
+    }
 
 @app.route('/api/stream/<int:id>', methods=['GET', 'POST'])
 def get_stream_data(id):
-    #streamId = request.args.get('id')
     if id is None:
         return {
             'status': False,
@@ -26,6 +32,20 @@ def get_stream_data(id):
         }
 
     }
+
+@app.route('/streams', methods=['GET', 'POST'])
+def get_streams_by_chain():
+    chain = request.args.get('chain')
+    if chain == AjiraPayStreamConsts.KAVA_EVM_TESNET_CHAIN_ID:
+        pass
+    elif chain == AjiraPayStreamConsts.KAVA_EVM_MAINNET_CHAIN_ID:
+        pass
+    else:
+        return {
+            'status': False,
+            'data' : 'Error, no chain data'
+        }
+
 
 @app.route('/api/streams/<user>/incoming', methods=['GET','POST'])
 def get_incoming_streams(user):
