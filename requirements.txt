@@ -18,7 +18,6 @@ click==6.6
 colorama==0.4.5
 contextvars==2.4
 cytoolz==0.12.0
-dataclasses==0.8
 docker-py==1.8.0
 ecdsa==0.18.0
 eth-abi==2.2.0
