@@ -92,10 +92,16 @@ def handle_contract_events():
     finally:
         loop.close()
 
-@app.route('/')
+@app.route('/', methods=['GET'])
 def home():
     return {
         'status': 'Active'
+    }
+
+@app.route('/test', method=['GET'])
+def test():
+    return {
+        'data' : 'test'
     }
 
 @app.route('/api/stream/<int:id>', methods=['GET', 'POST'])
