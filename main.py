@@ -161,13 +161,23 @@ def get_user_stream_data():
                         }
 
                         data.append(stream_info)
-            return {
-                'status': True,
-                'status_code': 200,
-                'data': data
-            }
+                return {
+                    'status': True,
+                    'status_code': 200,
+                    'data': data
+                }
+            else:
+                return {
+                    'status': False,
+                    'status_code': 200,
+                    'data': []
+                }
         except:
-            traceback.print_exc()
+             return {
+            'status': False,
+            'status_code': 200,
+            'data': None
+        }
     else:
         return {
             'status': False,
