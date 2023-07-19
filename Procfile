@@ -1,1 +1,1 @@
-web: gunicorn wsgi:app --preload --timeout 30000
+web: gunicorn wsgi:app --timeout 15
