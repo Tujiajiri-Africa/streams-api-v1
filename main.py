@@ -98,7 +98,7 @@ def home():
         'status': 'Active'
     }
 
-@app.route('/test', method=['GET'])
+@app.route('/test', methods=['GET'])
 def test():
     return {
         'data' : 'test'
