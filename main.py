@@ -137,12 +137,13 @@ def get_user_stream_data():
     user = request.args.get('user')
     data = []
     if user:
-        total_user_streams = kava_evm_testnet_stream_contract.functions.totalUserStreams(user).call()
-        if total_user_streams and total_user_streams > 0:
-            for index in range(0, int(total_user_streams)):
-                stream_data = kava_evm_testnet_stream_contract.functions.userPaymentStreams(user, index).call()
+        try:
+            total_user_streams = kava_evm_testnet_stream_contract.functions.totalUserStreams(user).call()
+            if total_user_streams and total_user_streams > 0:
+                for index in range(0, int(total_user_streams)):
+                    stream_data = kava_evm_testnet_stream_contract.functions.userPaymentStreams(user, index).call()
                 #print(stream_data)
-                if stream_data is not None:
+                    if stream_data is not None:
                         stream_info = {
                             #streamId, deposit, , ratePerSecond, remainingBalance, createdAt, startTime, stopTime, recipient, sender, tokenAddress, isEntity
                             'streamId': stream_data[0], 
@@ -160,12 +161,13 @@ def get_user_stream_data():
                         }
 
                         data.append(stream_info)
-        return {
-            'status': True,
-            'status_code': 200,
-            'data': data
-        }
-             
+            return {
+                'status': True,
+                'status_code': 200,
+                'data': data
+            }
+        except:
+            traceback.print_exc()
     else:
         return {
             'status': False,
