@@ -2,3 +2,4 @@ Flask==2.0.3
 Flask-Cors==4.0.0
 py-singleton==1.0.0
 web3==5.2.2
+gunicorn==21.2.0
