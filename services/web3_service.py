@@ -4,6 +4,9 @@ from utils.consts import AjiraPayStreamConsts
 from artifacts.abis.kava_stream_testnet import kava_testnet_stream_abi
 from artifacts.abis.kava_stream_mainnet import kava_mainnet_stream_abi
 import traceback
+from services.logger_service import LoggerService
+
+logger_service = LoggerService()
 
 chains = {
     'mainnet': AjiraPayStreamConsts.KAVA_EVM_MAINNET_CHAIN_ID,
@@ -14,13 +17,17 @@ chains = {
 class Web3Service(object):
     @staticmethod
     def get_kava_evm_rpc_by_chain(chain):
-        if chain == chains['mainnet']:
-            return AjiraPayStreamConsts.kava_evm_mainnet_rpc
-        elif chain == chains['testnet']:
-            return AjiraPayStreamConsts.kava_evm_tesnet_archive_websocket_archive
-        else:
-            return None
-    
+        try:
+            if chain == chains['mainnet']:
+                return AjiraPayStreamConsts.kava_evm_mainnet_rpc
+            elif chain == chains['testnet']:
+                return AjiraPayStreamConsts.kava_evm_tesnet_archive_websocket_archive
+            else:
+                return None
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+
     @staticmethod
     def get_web3_service_by_chain(chain):
         rpc = Web3Service.get_kava_evm_rpc_by_chain(chain=chain)
@@ -29,6 +36,7 @@ class Web3Service(object):
                 return Web3(Web3.WebsocketProvider(rpc))
         except:
             traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
         else:
             return None
         
@@ -52,4 +60,5 @@ class Web3Service(object):
                 return None
         except:
             traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
 

@@ -6,6 +6,8 @@ from services.logger_service import LoggerService
 import asyncio
 import traceback
 from web3 import Web3
+import os
+import pymysql.cursors
 
 app = Flask(__name__)
 
@@ -62,15 +64,15 @@ async def listen_to_new_testnet_stream_creation(event_filter, poll_interval):
             await asyncio.sleep(poll_interval)
     except asyncio.CancelledError as e:
         traceback.print_exc()
-        #logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
 
     except asyncio.TimeoutError as e:
         traceback.print_exc()
-        #logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
 
     except Exception as e:
         traceback.print_exc()
-        #logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
 
 def handle_contract_events():
     print("Fetching contract event data...")
@@ -85,9 +87,11 @@ def handle_contract_events():
     except asyncio.TimeoutError:
         print("Timeout error")
         traceback.print_exc()
-
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        
     except:
         traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
 
     finally:
         loop.close()
