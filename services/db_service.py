@@ -1,11 +1,10 @@
 import os
 import pymysql.cursors
 
-db_name = os.environ('DB_NAME')
-db_host =  os.environ('DB_HOST')
-db_user = os.environ('MYSQL_USER')
-db_pwd = os.environ('DB_PWD')
-db_table = os.environ('DB_TABLE')
+db_name = os.environ.get('DB_NAME')
+db_host =  os.environ.get('DB_HOST')
+db_user = os.environ.get('MYSQL_USER')
+db_pwd = os.environ.get('DB_PWD')
 
 connection = pymysql.connect(
     host=db_host,
