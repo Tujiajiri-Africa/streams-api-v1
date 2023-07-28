@@ -5,5 +5,5 @@ if __name__ =='__main__':
     p = Process(target=handle_contract_events)
     #p = Process(target=handle_contract_events, args=(recording_on,))
     p.start()
-    app.run(host='127.0.0.1', debug=True) #0.0.0.0
+    app.run(host='0.0.0.0', debug=True) #0.0.0.0
     p.join()

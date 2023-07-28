@@ -271,8 +271,6 @@ def get_stream_by_id(id):
             })
         else:
             return jsonify('data', 'none')
-    except ValueError as e:
-        logger_service.send_error_message_to_slack('@everyone ' + e.__cause__)
     except Exception as e:
         traceback.print_exc()
         logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
