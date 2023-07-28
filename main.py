@@ -145,7 +145,9 @@ def handle_contract_events():
 
 @app.route('/', methods=['GET'])
 def home():
-    return jsonify('status', 'Active')
+    return jsonify({
+        'status', 'Active'
+    })
 
 @app.route('/streams', methods=['GET', 'POST'])
 def get_streams_by_chain():
