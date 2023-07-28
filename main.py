@@ -196,6 +196,7 @@ def get_stream_by_id(id):
 
             sender_balance = kava_evm_testnet_stream_contract.functions.balanceOf(streamId, sender).call()
             recipient_balance = kava_evm_testnet_stream_contract.functions.balanceOf(streamId, recipient).call()
+            delta = kava_evm_testnet_stream_contract.functions.deltaOf(streamId).call()
 
             return jsonify({
                 'message': 'success',
@@ -210,6 +211,7 @@ def get_stream_by_id(id):
                     'remainingBalance': stream_info[7],
                     'ratePerSecond': stream_info[8],
                     'createdAt': stream_info[9],
+                    'delta': delta,
                     'balances': {
                         'sender_balance': sender_balance,
                         'recipient_balance': recipient_balance
