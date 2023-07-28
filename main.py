@@ -9,6 +9,8 @@ from web3 import Web3
 import os
 import pymysql.cursors
 from services.db_service import DbService
+import time
+from datetime import datetime
 
 app = Flask(__name__)
 
@@ -32,9 +34,40 @@ kava_evm_mainnet_stream_contract = Web3Service.get_stream_contract_by_chain(
     chain=AjiraPayStreamConsts.KAVA_EVM_MAINNET_CHAIN_ID)
 
 stream_types = {
-    'outgoing': 'outgoing',
-    'incoming': 'incoming'
+    'outgoing': 'Outgoing',
+    'incoming': 'Incoming'
 }
+
+stream_statuses = {
+    'active': 'Active',
+    'completed': 'Completed',
+    'pending': 'Pending'
+}
+
+def compare_stream_durations(start_time, stop_time) -> str:
+    now  = int(datetime.now().timestamp())
+    start = int(start_time)
+    status = ""
+    stop = int(stop_time)
+
+    try:
+        if start_time is not None and stop_time is not None:
+            try:
+                if start > now:
+                    status = stream_statuses['pending']
+                elif now >= start and now <= stop:
+                    status = stream_statuses['active']
+                elif now > stop:
+                    status = stream_statuses['completed']
+            except:
+                traceback.print_exc()
+                logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        else:
+            status = None
+        return status
+    except Exception as e:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
 
 def handle_new_stream_creation_event(event):
     try:
@@ -182,10 +215,11 @@ def get_user_stream_data():
         }
 
 #Get stream info by stream id
+#{{BASE_URI}}/api/stream/id/details?user=address
 @app.route('/api/stream/<int:id>/details', methods=['GET'])
 def get_stream_by_id(id):
     try:
-        # exists = kava_evm_mainnet_stream_contract.functions.isActive(id)
+        # exists = kava_evm_testnet_stream_contract.functions.isActive(id)
         # if exists:
         #     pass
         stream_info = kava_evm_testnet_stream_contract.functions.getStream(id).call()
@@ -193,10 +227,23 @@ def get_stream_by_id(id):
             streamId = int(stream_info[2])
             sender = stream_info[0]
             recipient = stream_info[1]
+            start_time = stream_info[5]
+            stop_time = stream_info[6]
 
             sender_balance = kava_evm_testnet_stream_contract.functions.balanceOf(streamId, sender).call()
             recipient_balance = kava_evm_testnet_stream_contract.functions.balanceOf(streamId, recipient).call()
             delta = kava_evm_testnet_stream_contract.functions.deltaOf(streamId).call()
+
+            user = request.args.get('user')
+            if user:
+                active_balance = kava_evm_testnet_stream_contract.functions.balanceOf(streamId, user).call()
+            else:
+                active_balance = None
+
+            if active_balance is not None:
+                withdrawable = True if int(active_balance) > 0 else False
+
+            status = compare_stream_durations(start_time, stop_time)
 
             return jsonify({
                 'message': 'success',
@@ -206,15 +253,19 @@ def get_stream_by_id(id):
                     'streamId': streamId,
                     'deposit': stream_info[3],
                     'tokenAddress': stream_info[4],
-                    'startTime': stream_info[5],
-                    'stopTime': stream_info[6],
+                    'startTime': start_time,
+                    'stopTime': stop_time,
                     'remainingBalance': stream_info[7],
                     'ratePerSecond': stream_info[8],
                     'createdAt': stream_info[9],
                     'delta': delta,
+                    'status': status,
+                    'type': stream_types['outgoing'] if sender == user else stream_types['incoming'],
+                    'canWithDraw': withdrawable,
                     'balances': {
-                        'sender_balance': sender_balance,
-                        'recipient_balance': recipient_balance
+                        'senderBalance': sender_balance,
+                        'recipientBalance': recipient_balance,
+                        'currentBalance': active_balance
                     }
                 }
             })
