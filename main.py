@@ -1,4 +1,4 @@
-from flask import Flask, request, json
+from flask import Flask, request, json, jsonify
 from flask_cors import CORS, cross_origin
 from services.web3_service import Web3Service
 from utils.consts import AjiraPayStreamConsts
@@ -8,10 +8,14 @@ import traceback
 from web3 import Web3
 import os
 import pymysql.cursors
+from services.db_service import DbService
 
 app = Flask(__name__)
 
 logger_service = LoggerService()
+db_service = DbService()
+
+#connection = db_service.get_connection()
 
 headers = [
     'Access-Control-Allow-Headers',
@@ -50,6 +54,18 @@ def handle_new_stream_creation_event(event):
         #
         if streamData:
             print("NEW STREAM CREATED", streamData)
+            # with connection:
+            #     with connection.cursor() as cursor:
+            #         sql = "INSERT INTO `testnet_kava_evm_streams` (`stream_id`, `password`) VALUES (%s, %s)"
+            #         cursor.execute(sql, ('webmaster@python.org', 'very-secret'))
+
+            #     connection.commit()
+
+            #     with connection.cursor() as cursor:
+            #         # Read a single record
+            #         sql = "SELECT `id`, `password` FROM `users` WHERE `email`=%s"
+            #         cursor.execute(sql, ('webmaster@python.org',))
+            #         result = cursor
         else:
             print("No stream data")
         
@@ -88,45 +104,15 @@ def handle_contract_events():
         print("Timeout error")
         traceback.print_exc()
         logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
-        
     except:
         traceback.print_exc()
         logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
-
     finally:
         loop.close()
 
 @app.route('/', methods=['GET'])
 def home():
-    return {
-        'status': 'Active'
-    }
-
-@app.route('/test', methods=['GET'])
-def test():
-    return {
-        'data' : 'test'
-    }
-
-@app.route('/api/stream/<int:id>', methods=['GET', 'POST'])
-def get_stream_data(id):
-    if id is None:
-        return {
-            'status': False,
-            'status_code': 200,
-            'data': {
-                'id' : None
-            }
-        }
-    
-    return {
-        'status': True,
-        'status_code': 200,
-        'data' : {
-            'id': id
-        }
-
-    }
+    return jsonify('status', 'Active')
 
 @app.route('/streams', methods=['GET', 'POST'])
 def get_streams_by_chain():
@@ -194,7 +180,50 @@ def get_user_stream_data():
             'status_code': 200,
             'data': None
         }
-             
+
+#Get stream info by stream id
+@app.route('/api/stream/<int:id>/details', methods=['GET'])
+def get_stream_by_id(id):
+    try:
+        # exists = kava_evm_mainnet_stream_contract.functions.isActive(id)
+        # if exists:
+        #     pass
+        stream_info = kava_evm_testnet_stream_contract.functions.getStream(id).call()
+        if stream_info is not None:
+            streamId = int(stream_info[2])
+            sender = stream_info[0]
+            recipient = stream_info[1]
+
+            sender_balance = kava_evm_testnet_stream_contract.functions.balanceOf(streamId, sender).call()
+            recipient_balance = kava_evm_testnet_stream_contract.functions.balanceOf(streamId, recipient).call()
+
+            return jsonify({
+                'message': 'success',
+                'data': {
+                    'sender': sender,
+                    'recipient': recipient,
+                    'streamId': streamId,
+                    'deposit': stream_info[3],
+                    'tokenAddress': stream_info[4],
+                    'startTime': stream_info[5],
+                    'stopTime': stream_info[6],
+                    'remainingBalance': stream_info[7],
+                    'ratePerSecond': stream_info[8],
+                    'createdAt': stream_info[9],
+                    'balances': {
+                        'sender_balance': sender_balance,
+                        'recipient_balance': recipient_balance
+                    }
+                }
+            })
+        else:
+            return jsonify('data', 'none')
+    except ValueError as e:
+        logger_service.send_error_message_to_slack('@everyone ' + e.__cause__)
+    except Exception as e:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+
 @app.route('/api/streams/<user>/outgoing', methods=['GET','POST'])
 def get_outgoing_streams(user):
     pass
