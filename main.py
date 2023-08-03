@@ -41,7 +41,9 @@ stream_types = {
 stream_statuses = {
     'active': 'Active',
     'completed': 'Completed',
-    'pending': 'Pending'
+    'pending': 'Pending',
+    'cancelled': 'Cancelled',
+    'deleted': 'Deleted'
 }
 
 def compare_stream_durations(start_time, stop_time) -> str:
@@ -192,10 +194,12 @@ def get_user_stream_data():
                         }
 
                         data.append(stream_info)
+                
+                data.sort(key=lambda element: element['createdAt'], reverse=True)
                 return {
                     'status': True,
                     'status_code': 200,
-                    'data': data
+                    'data': data#.sort(reverse=True)
                 }
             else:
                 return {
@@ -204,10 +208,11 @@ def get_user_stream_data():
                     'data': []
                 }
         except:
-             return {
-            'status': False,
-            'status_code': 200,
-            'data': None
+            traceback.print_exc()
+            return {
+                'status': False,
+                'status_code': 200,
+                'data': None
         }
     else:
         return {
@@ -248,7 +253,7 @@ def get_stream_by_id(id):
             status = compare_stream_durations(start_time, stop_time)
 
             return jsonify({
-                'message': 'success',
+                'message': 'Success',
                 'data': {
                     'sender': sender,
                     'recipient': recipient,
