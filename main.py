@@ -158,26 +158,9 @@ def get_user_stream_data():
                         if stream_data is not None:
                             streamId = int(stream_data[10])
                             token_address = stream_data[2]
-                            
-                            remaining_balance = stream_contract.functions.getRemainingBalance(streamId).call()
-                            sender_balance = stream_contract.functions.getSenderBalance(streamId).call()
-                            recipient_balance = stream_contract.functions.getRecipientBalance(streamId).call()
-                            total_amount_streamed = stream_contract.functions.getTotalAmountStreamed(streamId).call()
 
-                            balances = {
-                                'senderBalance': sender_balance,
-                                'recipientBalance': recipient_balance,
-                                'totalAmountStreamed': total_amount_streamed,
-                                'remainingBalance': remaining_balance
-                            }
-
-                            token_info = get_er20_contract_from_address(chain_id, token_address)
-                            if token_info is not None:
-                                token_info['address'] = token_address
-                            else:
-                                token_info = None
                             stream_info = {
-                                'streamId': stream_data[10], 
+                                'streamId': streamId, 
                                 'deposit': stream_data[6],
                                 #'ratePerSecond': stream_data[2],
                                 #'remainingBalance': remaining_balance,
@@ -186,12 +169,12 @@ def get_user_stream_data():
                                 'stopTime': stream_data[5],
                                 'recipient': stream_data[1],
                                 'sender': stream_data[0],
-                                #'tokenAddress': token_address,
+                                'tokenAddress': token_address,
                                 #'isEntity': stream_data[10],
-                                'asset': token_info,
+                                #'asset': token_info,
                                 'withdrawnAmount': stream_data[7],
                                 'protocolFeeAmount': stream_data[9],
-                                'balances': balances,
+                                #'balances': balances,
                                 'type': stream_types['outgoing'] if stream_data[0] == user else stream_types['incoming']
                             }
 
@@ -241,62 +224,77 @@ def get_user_stream_data():
 @app.route('/api/v1/stream/<int:id>/details', methods=['GET'])
 def get_stream_by_id(id):
     try:
-        chain_id = request.args.get('chain_id')
-        stream_contract = load_stream_contract_by_chain(chain_id)
-        if stream_contract is not None:
+        chain_id = request.args.get('chain')
+        stream_contract = load_stream_contract_by_chain(int(chain_id))
 
+        if stream_contract is not None:
             stream_info = stream_contract.functions.getStream(id).call()
         
             if stream_info is not None:
-                streamId = stream_info[2]
+                streamId = int(stream_info[10])
                 sender = stream_info[0]
                 recipient = stream_info[1]
-                start_time = stream_info[5]
-                stop_time = stream_info[6]
+                start_time = stream_info[4]
+                stop_time = stream_info[5]
+                token_address = stream_info[2]
 
-                sender_balance = stream_contract.functions.balanceOf(streamId, sender).call()
-                recipient_balance = stream_contract.functions.balanceOf(streamId, recipient).call()
-                delta = stream_contract.functions.deltaOf(streamId).call()
                 remaining_balance = stream_contract.functions.getRemainingBalance(streamId).call()
-                is_active = stream_contract.functions.streamIsActive(streamId).call()
+                sender_balance = stream_contract.functions.getSenderBalance(streamId).call()
+                recipient_balance = stream_contract.functions.getRecipientBalance(streamId).call()
+                total_amount_streamed = stream_contract.functions.getTotalAmountStreamed(streamId).call()
+
+                balances = {
+                    'senderBalance': sender_balance,
+                    'recipientBalance': recipient_balance,
+                    'totalAmountStreamed': total_amount_streamed,
+                    'remainingBalance': remaining_balance
+                }
+
+                token_info = get_er20_contract_from_address(int(chain_id), token_address)
+
+                if token_info is not None:
+                    token_info['address'] = token_address
+                else:
+                    token_info = None
 
                 user = request.args.get('user')
-                if user:
-                    active_balance = stream_contract.functions.balanceOf(streamId, user).call()
-                else:
-                    active_balance = None
+                # if user:
+                #     user_active_balance = stream_contract.functions.balanceOf(streamId, user).call()
+                # else:
+                #     user_active_balance = None
 
-                if active_balance is not None:
-                    withdrawable = True if int(active_balance) > 0 else False
-                else:
-                    withdrawable = None
+                # if active_balance is not None:
+                #     withdrawable = True if int(active_balance) > 0 else False
+                # else:
+                #     withdrawable = None
 
                 status = compare_stream_durations(start_time, stop_time)
 
                 return jsonify({
                     'message': 'Success',
+                    'status': True,
+                    'status_code': 200,
                     'data': {
+                        'streamId': streamId,
                         'sender': sender,
                         'recipient': recipient,
                         'streamId': streamId,
-                        'deposit': stream_info[3],
-                        'tokenAddress': stream_info[4],
+                        'depositedAmount': stream_info[6],
+                        'tokenAddress': token_address,
                         'startTime': start_time,
                         'stopTime': stop_time,
-                        'remainingBalance': remaining_balance,
+                        #'remainingBalance': remaining_balance,
                         #'remainingBalance': stream_info[7],
-                        'ratePerSecond': stream_info[8],
-                        'createdAt': stream_info[9],
-                        'delta': delta,
+                        #'ratePerSecond': stream_info[8],
+                        'createdAt': stream_info[3],
+                        #'delta': delta,
                         'status': status,
-                        'isActive': is_active,
+                       # 'isActive': is_active,
                         'type': stream_types['outgoing'] if sender == user else stream_types['incoming'],
-                        'canWithDraw': withdrawable,
-                        'balances': {
-                            'senderBalance': sender_balance,
-                            'recipientBalance': recipient_balance,
-                            'currentBalance': active_balance
-                        }
+                        #'canWithDraw': withdrawable,
+                        'balances': balances,
+                        'asset': token_info,
+                        'protocolFeeAmount': stream_info[9],
                     }
                 })
             else:
@@ -304,8 +302,71 @@ def get_stream_by_id(id):
                     'status': True,
                     'status_code': 200,
                     'data': [],
-                    'message' : 'No data'
+                    'message' : 'Success'
                 })
     except Exception as e:
         traceback.print_exc()
         logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        return {
+            'status': False,
+            'status_code': 500,
+            'data': None,
+            'message': 'Error! Something went wrong'
+        }
+
+#{{BASE_URI}}/api/v1/stream/100/balances?user=0x
+@app.route('/api/v1/stream/<int:id>/balances')
+def fetch_user_balances_by_stream(id):
+    chain_id = request.args.get('chain')
+    user = request.args.get('user')
+
+    try:
+        stream_contract = load_stream_contract_by_chain(int(chain_id))
+        if stream_contract is not None:
+            userData = stream_contract.functions.getStream(int(id)).call()
+            sender = userData[0] 
+            recipient = userData[1]
+
+            remaining_balance = stream_contract.functions.getRemainingBalance(int(id)).call()
+            sender_balance = stream_contract.functions.getSenderBalance(int(id)).call()
+            recipient_balance = stream_contract.functions.getRecipientBalance(int(id)).call()
+            total_amount_streamed = stream_contract.functions.getTotalAmountStreamed(int(id)).call()
+
+            balances = {
+                'senderBalance': sender_balance,
+                'recipientBalance': recipient_balance,
+                'totalAmountStreamed': total_amount_streamed,
+                'remainingBalance': remaining_balance
+            }
+
+            return jsonify({
+                'status': True,
+                'status_code': 200,
+                'message': 'Success',
+                'data' : {
+                    'sender': sender,
+                    'recipient': recipient,
+                    'balances': balances
+                }
+            })
+        else:
+            return jsonify({
+                'status': True,
+                'status_code': 200,
+                'message': 'Success',
+                'data' : None
+            })
+    except:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        return {
+            'status': False,
+            'status_code': 500,
+            'data': None,
+            'message': 'Error! Something went wrong'
+        }
+
+#{{BASE_URI}}/api/v1/stream/100/balances?user=0x
+@app.route('/api/v1/stream/<int:id>/asset')
+def fetch_stream_asset_info(id):
+    pass
