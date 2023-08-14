@@ -139,7 +139,7 @@ def home():
 @app.route('/api/v1/streams', methods=['GET'])
 def get_user_stream_data():
     user = request.args.get('user')
-    chain_id = request.args.get(chain_id)
+    chain_id = request.args.get('chain_id')
     data = []
     if user and chain_id:
         try:
