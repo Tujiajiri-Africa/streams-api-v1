@@ -79,7 +79,7 @@ class Web3Service(object):
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
 
     @staticmethod
-    def get_web3_service_by_chain(chain):
+    def get_rpc_by_chain(chain):
         rpc = Web3Service.get_kava_evm_rpc_by_chain(chain=chain)
         try:
             if rpc is not None:
@@ -93,7 +93,7 @@ class Web3Service(object):
     @staticmethod
     def get_stream_contract_by_chain(chain):
         try:
-            web3_service = Web3Service.get_web3_service_by_chain(chain=chain)
+            web3_service = Web3Service.get_rpc_by_chain(chain=chain)
             if web3_service is not None:
                 if chain == chains['mainnet']:
                     active_stream_contract = web3_service.eth.contract(
