@@ -38,11 +38,14 @@ stream_statuses = {
     'cancelled': 'Cancelled'
 }
 
+def get_er20_contract_from_address(chain, token_address):
+    return web3_service.get_token_info(
+        chain=chain, 
+        token_address=token_address
+    )
+
 def load_stream_contract_by_chain(chain_id):
     return web3_service.get_stream_contract_by_chain(chain_id)
-
-kava_evm_testnet_stream_contract = load_stream_contract_by_chain(chain_id=AjiraPayStreamConsts.KAVA_EVM_TESNET_CHAIN_ID)
-print(kava_evm_testnet_stream_contract.functions.owner().call())
 
 def compare_stream_durations(start_time, stop_time) -> str:
     now  = int(datetime.now().timestamp())
@@ -94,8 +97,8 @@ def handle_new_stream_creation_event(event):
 async def listen_to_new_testnet_stream_creation(event_filter, poll_interval):
     try:
         while True:
-            for InitiateCreeateStream in event_filter.get_new_entries():
-                handle_new_stream_creation_event(InitiateCreeateStream)
+            for LogCreateStream in event_filter.get_new_entries():
+                handle_new_stream_creation_event(LogCreateStream)
             await asyncio.sleep(poll_interval)
     except asyncio.CancelledError as e:
         traceback.print_exc()
@@ -111,7 +114,8 @@ async def listen_to_new_testnet_stream_creation(event_filter, poll_interval):
 
 def handle_contract_events():
     print("Fetching contract event data...")
-    new_stream_testnet_event_filter = kava_evm_testnet_stream_contract.events.InitiateCreeateStream.createFilter(fromBlock='latest')
+    kava_evm_testnet_stream_contract = 2221
+    new_stream_testnet_event_filter = kava_evm_testnet_stream_contract.events.LogCreateStream.createFilter(fromBlock='latest')
     loop = asyncio.get_event_loop()
     try:
         loop.run_until_complete(
@@ -135,35 +139,60 @@ def home():
         'status': 'Active'
     })
 
-#{{BASE_URL/api/streams?user=<address>}}
+#{{BASE_URL/api/streams?user=<address>&chain_id=<chain_id>}}
 @app.route('/api/v1/streams', methods=['GET'])
 def get_user_stream_data():
+    chain = request.args.get('chain')
     user = request.args.get('user')
-    chain_id = request.args.get('chain_id')
     data = []
-    if user and chain_id:
+    if user and chain is not None:
+        chain_id = int(chain)
         try:
             stream_contract = load_stream_contract_by_chain(chain_id)
             if stream_contract is not None:
-                total_user_streams = stream_contract.functions.totalUserStreams(user).call()
+                total_user_streams = stream_contract.functions.totalStreamsByUser(user).call()
                 print("TOTAL USER STREAMS: ", total_user_streams)
                 if total_user_streams and total_user_streams > 0:
                     for index in range(0, int(total_user_streams)):
                         stream_data = stream_contract.functions.userPaymentStreams(user, index).call()
                         if stream_data is not None:
+                            streamId = int(stream_data[10])
+                            token_address = stream_data[2]
+                            
+                            remaining_balance = stream_contract.functions.getRemainingBalance(streamId).call()
+                            sender_balance = stream_contract.functions.getSenderBalance(streamId).call()
+                            recipient_balance = stream_contract.functions.getRecipientBalance(streamId).call()
+                            total_amount_streamed = stream_contract.functions.getTotalAmountStreamed(streamId).call()
+
+                            balances = {
+                                'senderBalance': sender_balance,
+                                'recipientBalance': recipient_balance,
+                                'totalAmountStreamed': total_amount_streamed,
+                                'remainingBalance': remaining_balance
+                            }
+
+                            token_info = get_er20_contract_from_address(chain_id, token_address)
+                            if token_info is not None:
+                                token_info['address'] = token_address
+                            else:
+                                token_info = None
                             stream_info = {
-                                'streamId': stream_data[0], 
-                                'deposit': stream_data[1],
-                                'ratePerSecond': stream_data[2],
-                                'remainingBalance': stream_data[3],
-                                'createdAt': stream_data[4],
-                                'startTime': stream_data[5],
-                                'stopTime': stream_data[6],
-                                'recipient': stream_data[7],
-                                'sender': stream_data[8],
-                                'tokenAddress': stream_data[9],
-                                'isEntity': stream_data[10],
-                                'type': stream_types['outgoing'] if stream_data[8] == user else stream_types['incoming']
+                                'streamId': stream_data[10], 
+                                'deposit': stream_data[6],
+                                #'ratePerSecond': stream_data[2],
+                                #'remainingBalance': remaining_balance,
+                                'createdAt': stream_data[3],
+                                'startTime': stream_data[4],
+                                'stopTime': stream_data[5],
+                                'recipient': stream_data[1],
+                                'sender': stream_data[0],
+                                #'tokenAddress': token_address,
+                                #'isEntity': stream_data[10],
+                                'asset': token_info,
+                                'withdrawnAmount': stream_data[7],
+                                'protocolFeeAmount': stream_data[9],
+                                'balances': balances,
+                                'type': stream_types['outgoing'] if stream_data[0] == user else stream_types['incoming']
                             }
 
                             data.append(stream_info)
@@ -181,7 +210,7 @@ def get_user_stream_data():
                         'status': True,
                         'status_code': 200,
                         'data': [],
-                        'message': 'No data'
+                        'message': 'Success'
                     }
             else:
                 return jsonify({

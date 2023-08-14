@@ -5,7 +5,7 @@ import traceback
 import logging
 from utils.consts import AjiraPayStreamConsts
 
-logger = logging.getLogger('Ajira_Pay_Stream_Service_Api')
+logger = logging.getLogger('Ajira_Pay_Stream_Api_Service')
 logger.setLevel(logging.DEBUG)
 
 @singleton
