@@ -39,7 +39,7 @@ stream_statuses = {
 }
 
 def load_stream_contract_by_chain(chain_id):
-    return Web3Service.get_stream_contract_by_chain(chain_id)
+    return web3_service.get_stream_contract_by_chain(chain_id)
 
 kava_evm_testnet_stream_contract = load_stream_contract_by_chain(chain_id=AjiraPayStreamConsts.KAVA_EVM_TESNET_CHAIN_ID)
 print(kava_evm_testnet_stream_contract.functions.owner().call())
@@ -169,7 +169,7 @@ def get_user_stream_data():
                             data.append(stream_info)
                 
                     data.sort(key=lambda x: x['createdAt'], reverse=True)
-                    
+
                     return {
                         'status': True,
                         'status_code': 200,
