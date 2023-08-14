@@ -173,14 +173,15 @@ def get_user_stream_data():
                     return {
                         'status': True,
                         'status_code': 200,
-                        'data': data
+                        'data': data,
+                        'message': 'Success'
                     }
                 else:
                     return {
                         'status': True,
                         'status_code': 200,
                         'data': [],
-                        'message': 'Zero data'
+                        'message': 'No data'
                     }
             else:
                 return jsonify({
@@ -191,16 +192,19 @@ def get_user_stream_data():
                 })
         except:
             traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
             return {
                 'status': False,
                 'status_code': 200,
-                'data': []
-        }
+                'data': [],
+                'message': 'Error! Something went wrong'
+            }
     else:
         return {
-            'status': False,
+            'status': True,
             'status_code': 200,
-            'data': []
+            'data': [],
+            'message' : 'User address and chain id not specified'
         }
 
 #Get stream info by stream id
@@ -208,9 +212,6 @@ def get_user_stream_data():
 @app.route('/api/v1/stream/<int:id>/details', methods=['GET'])
 def get_stream_by_id(id):
     try:
-        # exists = kava_evm_testnet_stream_contract.functions.isActive(id)
-        # if exists:
-        #     pass
         chain_id = request.args.get('chain_id')
         stream_contract = load_stream_contract_by_chain(chain_id)
         if stream_contract is not None:
@@ -270,7 +271,12 @@ def get_stream_by_id(id):
                     }
                 })
             else:
-                return jsonify('data', 'none')
+                return jsonify({
+                    'status': True,
+                    'status_code': 200,
+                    'data': [],
+                    'message' : 'No data'
+                })
     except Exception as e:
         traceback.print_exc()
         logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
