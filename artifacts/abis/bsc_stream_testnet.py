@@ -1,0 +1,1 @@
+bsc_testnet_stream_abi = []

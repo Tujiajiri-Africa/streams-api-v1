@@ -1,0 +1,1 @@
+celo_mainnet_stream_abi = []

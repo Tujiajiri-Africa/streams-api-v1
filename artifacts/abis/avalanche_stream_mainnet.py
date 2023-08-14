@@ -1,0 +1,1 @@
+avalanche_mainnet_stream_abi = []

@@ -1,0 +1,1 @@
+ethereum_goerli_stream_abi = []

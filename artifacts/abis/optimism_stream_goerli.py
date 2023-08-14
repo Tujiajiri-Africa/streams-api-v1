@@ -1,0 +1,1 @@
+optimism_goerli_stream_abi = []

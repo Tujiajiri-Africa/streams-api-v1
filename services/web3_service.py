@@ -1,9 +1,32 @@
 from py_singleton import singleton
 from web3 import Web3
 from utils.consts import AjiraPayStreamConsts
+
 from artifacts.abis.kava_stream_testnet import kava_testnet_stream_abi
 from artifacts.abis.kava_stream_mainnet import kava_mainnet_stream_abi
 from artifacts.abis.kava_stream_testnet_v2 import kava_testnet_v2_stream_abi
+
+from artifacts.abis.arbitrum_one_stream_mainnet import arbitrum_one_mainnet_stream_abi
+from artifacts.abis.arbitrim_one_stream_testnet import arbitrum_one_testnet_stream_abi
+
+from artifacts.abis.avalanche_stream_mainnet import avalanche_mainnet_stream_abi
+from artifacts.abis.avalanche_stream_testnet import avalanche_testnet_stream_abi
+
+from artifacts.abis.bsc_stream_mainnet import bsc_mainnet_stream_abi
+from artifacts.abis.bsc_stream_testnet import bsc_testnet_stream_abi
+
+from artifacts.abis.celo_stream_mainnet import celo_mainnet_stream_abi
+from artifacts.abis.celo_stream_testnet import celo_testnet_stream_abi
+
+from artifacts.abis.ethereum_stream_mainnet import ethereum_mainnet_stream_abi
+from artifacts.abis.ethereum_stream_goerli import ethereum_goerli_stream_abi
+
+from artifacts.abis.optimism_stream_mainnet import optimism_mainnet_stream_abi
+from artifacts.abis.optimism_stream_goerli import optimism_goerli_stream_abi
+
+from artifacts.abis.polygon_stream_mainnet import polygon_mainnet_stream_abi
+from artifacts.abis.polygon_stream_mumbai import polygon_mumbai_stream_abi
+
 import traceback
 from services.logger_service import LoggerService
 
