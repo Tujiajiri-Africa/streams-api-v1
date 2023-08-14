@@ -243,6 +243,8 @@ def get_stream_by_id(id):
                 recipient_balance = stream_contract.functions.getRecipientBalance(streamId).call()
                 total_amount_streamed = stream_contract.functions.getTotalAmountStreamed(streamId).call()
 
+                streamStatus = stream_info[11]
+
                 balances = {
                     'senderBalance': sender_balance,
                     'recipientBalance': recipient_balance,
@@ -287,8 +289,9 @@ def get_stream_by_id(id):
                         #'remainingBalance': stream_info[7],
                         #'ratePerSecond': stream_info[8],
                         'createdAt': stream_info[3],
-                        #'delta': delta,
                         'status': status,
+                        'isCancelled': streamStatus[0],
+                        'isDepleted': streamStatus[1],
                        # 'isActive': is_active,
                         'type': stream_types['outgoing'] if sender == user else stream_types['incoming'],
                         #'canWithDraw': withdrawable,
@@ -366,7 +369,38 @@ def fetch_user_balances_by_stream(id):
             'message': 'Error! Something went wrong'
         }
 
-#{{BASE_URI}}/api/v1/stream/100/balances?user=0x
+#{{BASE_URI}}/api/v1/stream/100/asset?chain=<chain_id>
 @app.route('/api/v1/stream/<int:id>/asset')
 def fetch_stream_asset_info(id):
-    pass
+    chain_id = request.args.get('chain')
+    user = request.args.get('user')
+
+    try:
+        stream_contract = load_stream_contract_by_chain(int(chain_id))
+        if stream_contract is not None:
+            stream_info = stream_contract.functions.getStream(int(id)).call()
+            token_address = stream_info[2]
+            token_info = get_er20_contract_from_address(int(chain_id), token_address)
+
+            if token_info is not None:
+                token_info['address'] = token_address
+            else:
+                token_info = None
+            
+            return jsonify({
+                'message': 'Success',
+                'status_code': 200,
+                'status': True,
+                'data': {
+                    'asset': token_info
+                }
+            })
+    except:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        return {
+            'status': False,
+            'status_code': 500,
+            'data': None,
+            'message': 'Error! Something went wrong'
+        }
