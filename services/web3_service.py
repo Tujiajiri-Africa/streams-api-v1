@@ -118,12 +118,12 @@ class Web3Service(object):
         try:
             web3_service = Web3Service.get_rpc_by_chain(chain=chain)
             if web3_service is not None:
-                if chain == chains['mainnet']:
+                if chain == chains['kava_evm_mainnet']:
                     active_stream_contract = web3_service.eth.contract(
                         address = AjiraPayStreamConsts.kava_evm_mainnet_stream_contract_address,
                         abi=kava_mainnet_stream_abi
                     )
-                elif chain == chains['testnet']:
+                elif chain == chains['kava_evm_testnet']:
                     active_stream_contract = web3_service.eth.contract(
                         #address = AjiraPayStreamConsts.kava_evm_testnet_stream_contract_address,
                         #abi=kava_testnet_stream_abi)

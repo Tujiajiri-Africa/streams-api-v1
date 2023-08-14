@@ -16,8 +16,7 @@ app = Flask(__name__)
 
 logger_service = LoggerService()
 db_service = DbService()
-
-#connection = db_service.get_connection()
+web3_service = Web3Service()
 
 headers = [
     'Access-Control-Allow-Headers',
@@ -26,20 +25,6 @@ headers = [
 ]
 
 CORS(app, allow_headers=headers, supports_credentials = False, resources={r"/api/*": {"origins": "*"}}) 
-
-kava_evm_testnet_stream_contract = Web3Service.get_stream_contract_by_chain(
-    chain=AjiraPayStreamConsts.KAVA_EVM_TESNET_CHAIN_ID)
-
-kava_evm_mainnet_stream_contract = Web3Service.get_stream_contract_by_chain(
-    chain=AjiraPayStreamConsts.KAVA_EVM_MAINNET_CHAIN_ID)
-
-ethereum_mainnet_stream_contract = Web3Service.get_stream_contract_by_chain(
-    chain=AjiraPayStreamConsts.ETHEREUM_MAINNET_CHAIN_ID)
-
-optimism_mainnet_stream_contract = Web3Service.get_stream_contract_by_chain(
-    chain=AjiraPayStreamConsts.OP)
-
-print(kava_evm_testnet_stream_contract.functions.owner().call())
 
 stream_types = {
     'outgoing': 'Outgoing',
@@ -52,6 +37,12 @@ stream_statuses = {
     'pending': 'Pending',
     'cancelled': 'Cancelled'
 }
+
+def load_stream_contract_by_chain(chain_id):
+    return Web3Service.get_stream_contract_by_chain(chain_id)
+
+kava_evm_testnet_stream_contract = load_stream_contract_by_chain(chain_id=AjiraPayStreamConsts.KAVA_EVM_TESNET_CHAIN_ID)
+print(kava_evm_testnet_stream_contract.functions.owner().call())
 
 def compare_stream_durations(start_time, stop_time) -> str:
     now  = int(datetime.now().timestamp())
@@ -91,23 +82,9 @@ def handle_new_stream_creation_event(event):
             'stopTime': result['args']['stopTime'],
             'createdAt': result['args']['createdAt']
         }
-        #send this data to db 
-        #alert on slack
-        #
         if streamData:
+            #alerts or db tasks from here
             print("NEW STREAM CREATED", streamData)
-            # with connection:
-            #     with connection.cursor() as cursor:
-            #         sql = "INSERT INTO `testnet_kava_evm_streams` (`stream_id`, `password`) VALUES (%s, %s)"
-            #         cursor.execute(sql, ('webmaster@python.org', 'very-secret'))
-
-            #     connection.commit()
-
-            #     with connection.cursor() as cursor:
-            #         # Read a single record
-            #         sql = "SELECT `id`, `password` FROM `users` WHERE `email`=%s"
-            #         cursor.execute(sql, ('webmaster@python.org',))
-            #         result = cursor
         else:
             print("No stream data")
         
@@ -159,140 +136,141 @@ def home():
     })
 
 #{{BASE_URL/api/streams?user=<address>}}
-@app.route('/api/streams', methods=['GET'])
+@app.route('/api/v1/streams', methods=['GET'])
 def get_user_stream_data():
     user = request.args.get('user')
+    chain_id = request.args.get(chain_id)
     data = []
-    if user:
+    if user and chain_id:
         try:
-            total_user_streams = kava_evm_testnet_stream_contract.functions.totalUserStreams(user).call()
-            print("TOTAL USER STREAMS: ", total_user_streams)
-            if total_user_streams and total_user_streams > 0:
-                for index in range(0, int(total_user_streams)):
-                    stream_data = kava_evm_testnet_stream_contract.functions.userPaymentStreams(user, index).call()
-                #print(stream_data)
-                    if stream_data is not None:
-                        stream_info = {
-                            #streamId, deposit, , ratePerSecond, remainingBalance, createdAt, startTime, stopTime, recipient, sender, tokenAddress, isEntity
-                            'streamId': stream_data[0], 
-                            'deposit': stream_data[1],
-                            'ratePerSecond': stream_data[2],
-                            'remainingBalance': stream_data[3],
-                            'createdAt': stream_data[4],
-                            'startTime': stream_data[5],
-                            'stopTime': stream_data[6],
-                            'recipient': stream_data[7],
-                            'sender': stream_data[8],
-                            'tokenAddress': stream_data[9],
-                            'isEntity': stream_data[10],
-                            'type': stream_types['outgoing'] if stream_data[8] == user else stream_types['incoming']
-                        }
+            stream_contract = load_stream_contract_by_chain(chain_id)
+            if stream_contract is not None:
+                total_user_streams = stream_contract.functions.totalUserStreams(user).call()
+                print("TOTAL USER STREAMS: ", total_user_streams)
+                if total_user_streams and total_user_streams > 0:
+                    for index in range(0, int(total_user_streams)):
+                        stream_data = stream_contract.functions.userPaymentStreams(user, index).call()
+                        if stream_data is not None:
+                            stream_info = {
+                                'streamId': stream_data[0], 
+                                'deposit': stream_data[1],
+                                'ratePerSecond': stream_data[2],
+                                'remainingBalance': stream_data[3],
+                                'createdAt': stream_data[4],
+                                'startTime': stream_data[5],
+                                'stopTime': stream_data[6],
+                                'recipient': stream_data[7],
+                                'sender': stream_data[8],
+                                'tokenAddress': stream_data[9],
+                                'isEntity': stream_data[10],
+                                'type': stream_types['outgoing'] if stream_data[8] == user else stream_types['incoming']
+                            }
 
-                        data.append(stream_info)
+                            data.append(stream_info)
                 
-                data.sort(key=lambda element: element['createdAt'], reverse=True)
-                return {
-                    'status': True,
-                    'status_code': 200,
-                    'data': data#.sort(reverse=True)
-                }
+                    data.sort(key=lambda x: x['createdAt'], reverse=True)
+                    
+                    return {
+                        'status': True,
+                        'status_code': 200,
+                        'data': data
+                    }
+                else:
+                    return {
+                        'status': True,
+                        'status_code': 200,
+                        'data': [],
+                        'message': 'Zero data'
+                    }
             else:
-                return {
-                    'status': True,
+                return jsonify({
+                    'status' : True,
                     'status_code': 200,
-                    'data': []
-                }
+                    'data': [],
+                    'message': 'No chain specified'
+                })
         except:
             traceback.print_exc()
             return {
                 'status': False,
                 'status_code': 200,
-                'data': None
+                'data': []
         }
     else:
         return {
             'status': False,
             'status_code': 200,
-            'data': None
+            'data': []
         }
 
 #Get stream info by stream id
 #{{BASE_URI}}/api/stream/id/details?user=address
-@app.route('/api/stream/<int:id>/details', methods=['GET'])
+@app.route('/api/v1/stream/<int:id>/details', methods=['GET'])
 def get_stream_by_id(id):
     try:
         # exists = kava_evm_testnet_stream_contract.functions.isActive(id)
         # if exists:
         #     pass
-        stream_info = kava_evm_testnet_stream_contract.functions.getStream(id).call()
+        chain_id = request.args.get('chain_id')
+        stream_contract = load_stream_contract_by_chain(chain_id)
+        if stream_contract is not None:
+
+            stream_info = stream_contract.functions.getStream(id).call()
         
-        if stream_info is not None:
-            streamId = stream_info[2]
-            sender = stream_info[0]
-            recipient = stream_info[1]
-            start_time = stream_info[5]
-            stop_time = stream_info[6]
+            if stream_info is not None:
+                streamId = stream_info[2]
+                sender = stream_info[0]
+                recipient = stream_info[1]
+                start_time = stream_info[5]
+                stop_time = stream_info[6]
 
-            sender_balance = kava_evm_testnet_stream_contract.functions.balanceOf(streamId, sender).call()
-            recipient_balance = kava_evm_testnet_stream_contract.functions.balanceOf(streamId, recipient).call()
-            delta = kava_evm_testnet_stream_contract.functions.deltaOf(streamId).call()
-            remaining_balance = kava_evm_testnet_stream_contract.functions.getRemainingBalance(streamId).call()
-            is_active = kava_evm_testnet_stream_contract.functions.streamIsActive(streamId).call()
+                sender_balance = stream_contract.functions.balanceOf(streamId, sender).call()
+                recipient_balance = stream_contract.functions.balanceOf(streamId, recipient).call()
+                delta = stream_contract.functions.deltaOf(streamId).call()
+                remaining_balance = stream_contract.functions.getRemainingBalance(streamId).call()
+                is_active = stream_contract.functions.streamIsActive(streamId).call()
 
-            user = request.args.get('user')
-            if user:
-                active_balance = kava_evm_testnet_stream_contract.functions.balanceOf(streamId, user).call()
-            else:
-                active_balance = None
+                user = request.args.get('user')
+                if user:
+                    active_balance = stream_contract.functions.balanceOf(streamId, user).call()
+                else:
+                    active_balance = None
 
-            if active_balance is not None:
-                withdrawable = True if int(active_balance) > 0 else False
-            else:
-                withdrawable = None
+                if active_balance is not None:
+                    withdrawable = True if int(active_balance) > 0 else False
+                else:
+                    withdrawable = None
 
-            status = compare_stream_durations(start_time, stop_time)
+                status = compare_stream_durations(start_time, stop_time)
 
-            return jsonify({
-                'message': 'Success',
-                'data': {
-                    'sender': sender,
-                    'recipient': recipient,
-                    'streamId': streamId,
-                    'deposit': stream_info[3],
-                    'tokenAddress': stream_info[4],
-                    'startTime': start_time,
-                    'stopTime': stop_time,
-                    'remainingBalance': remaining_balance,
-                    #'remainingBalance': stream_info[7],
-                    'ratePerSecond': stream_info[8],
-                    'createdAt': stream_info[9],
-                    'delta': delta,
-                    'status': status,
-                    'isActive': is_active,
-                    'type': stream_types['outgoing'] if sender == user else stream_types['incoming'],
-                    'canWithDraw': withdrawable,
-                    'balances': {
-                        'senderBalance': sender_balance,
-                        'recipientBalance': recipient_balance,
-                        'currentBalance': active_balance
+                return jsonify({
+                    'message': 'Success',
+                    'data': {
+                        'sender': sender,
+                        'recipient': recipient,
+                        'streamId': streamId,
+                        'deposit': stream_info[3],
+                        'tokenAddress': stream_info[4],
+                        'startTime': start_time,
+                        'stopTime': stop_time,
+                        'remainingBalance': remaining_balance,
+                        #'remainingBalance': stream_info[7],
+                        'ratePerSecond': stream_info[8],
+                        'createdAt': stream_info[9],
+                        'delta': delta,
+                        'status': status,
+                        'isActive': is_active,
+                        'type': stream_types['outgoing'] if sender == user else stream_types['incoming'],
+                        'canWithDraw': withdrawable,
+                        'balances': {
+                            'senderBalance': sender_balance,
+                            'recipientBalance': recipient_balance,
+                            'currentBalance': active_balance
+                        }
                     }
-                }
-            })
-        else:
-            return jsonify('data', 'none')
+                })
+            else:
+                return jsonify('data', 'none')
     except Exception as e:
         traceback.print_exc()
         logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
-
-@app.route('/api/v1/streams', methods=['GET'])
-def fetch_streams_by_chain():
-    user = request.args.get('user')
-    chain_id = request.args.get('chain')
-
-    if user and chain_id:
-        try:
-            contract = get_stream_contract_by_chain(chain_id)
-            total_user_streams = contract.functions.totalUserStreams(user).call()
-            user_stream_data = kava_evm_testnet_stream_contract.functions.user
-        except:
-            pass
