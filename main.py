@@ -33,6 +33,14 @@ kava_evm_testnet_stream_contract = Web3Service.get_stream_contract_by_chain(
 kava_evm_mainnet_stream_contract = Web3Service.get_stream_contract_by_chain(
     chain=AjiraPayStreamConsts.KAVA_EVM_MAINNET_CHAIN_ID)
 
+ethereum_mainnet_stream_contract = Web3Service.get_stream_contract_by_chain(
+    chain=AjiraPayStreamConsts.ETHEREUM_MAINNET_CHAIN_ID)
+
+optimism_mainnet_stream_contract = Web3Service.get_stream_contract_by_chain(
+    chain=AjiraPayStreamConsts.OP)
+
+print(kava_evm_testnet_stream_contract.functions.owner().call())
+
 stream_types = {
     'outgoing': 'Outgoing',
     'incoming': 'Incoming'
@@ -42,8 +50,7 @@ stream_statuses = {
     'active': 'Active',
     'completed': 'Completed',
     'pending': 'Pending',
-    'cancelled': 'Cancelled',
-    'deleted': 'Deleted'
+    'cancelled': 'Cancelled'
 }
 
 def compare_stream_durations(start_time, stop_time) -> str:
@@ -151,19 +158,6 @@ def home():
         'status': 'Active'
     })
 
-@app.route('/streams', methods=['GET', 'POST'])
-def get_streams_by_chain():
-    chain = request.args.get('chain')
-    if chain == AjiraPayStreamConsts.KAVA_EVM_TESNET_CHAIN_ID:
-        pass
-    elif chain == AjiraPayStreamConsts.KAVA_EVM_MAINNET_CHAIN_ID:
-        pass
-    else:
-        return {
-            'status': False,
-            'data' : 'Error, no chain data'
-        }
-
 #{{BASE_URL/api/streams?user=<address>}}
 @app.route('/api/streams', methods=['GET'])
 def get_user_stream_data():
@@ -172,6 +166,7 @@ def get_user_stream_data():
     if user:
         try:
             total_user_streams = kava_evm_testnet_stream_contract.functions.totalUserStreams(user).call()
+            print("TOTAL USER STREAMS: ", total_user_streams)
             if total_user_streams and total_user_streams > 0:
                 for index in range(0, int(total_user_streams)):
                     stream_data = kava_evm_testnet_stream_contract.functions.userPaymentStreams(user, index).call()
@@ -203,7 +198,7 @@ def get_user_stream_data():
                 }
             else:
                 return {
-                    'status': False,
+                    'status': True,
                     'status_code': 200,
                     'data': []
                 }
@@ -230,8 +225,9 @@ def get_stream_by_id(id):
         # if exists:
         #     pass
         stream_info = kava_evm_testnet_stream_contract.functions.getStream(id).call()
+        
         if stream_info is not None:
-            streamId = int(stream_info[2])
+            streamId = stream_info[2]
             sender = stream_info[0]
             recipient = stream_info[1]
             start_time = stream_info[5]
@@ -240,6 +236,8 @@ def get_stream_by_id(id):
             sender_balance = kava_evm_testnet_stream_contract.functions.balanceOf(streamId, sender).call()
             recipient_balance = kava_evm_testnet_stream_contract.functions.balanceOf(streamId, recipient).call()
             delta = kava_evm_testnet_stream_contract.functions.deltaOf(streamId).call()
+            remaining_balance = kava_evm_testnet_stream_contract.functions.getRemainingBalance(streamId).call()
+            is_active = kava_evm_testnet_stream_contract.functions.streamIsActive(streamId).call()
 
             user = request.args.get('user')
             if user:
@@ -249,6 +247,8 @@ def get_stream_by_id(id):
 
             if active_balance is not None:
                 withdrawable = True if int(active_balance) > 0 else False
+            else:
+                withdrawable = None
 
             status = compare_stream_durations(start_time, stop_time)
 
@@ -262,11 +262,13 @@ def get_stream_by_id(id):
                     'tokenAddress': stream_info[4],
                     'startTime': start_time,
                     'stopTime': stop_time,
-                    'remainingBalance': stream_info[7],
+                    'remainingBalance': remaining_balance,
+                    #'remainingBalance': stream_info[7],
                     'ratePerSecond': stream_info[8],
                     'createdAt': stream_info[9],
                     'delta': delta,
                     'status': status,
+                    'isActive': is_active,
                     'type': stream_types['outgoing'] if sender == user else stream_types['incoming'],
                     'canWithDraw': withdrawable,
                     'balances': {
@@ -282,18 +284,15 @@ def get_stream_by_id(id):
         traceback.print_exc()
         logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
 
-@app.route('/api/streams/<user>/outgoing', methods=['GET','POST'])
-def get_outgoing_streams(user):
-    pass
+@app.route('/api/v1/streams', methods=['GET'])
+def fetch_streams_by_chain():
+    user = request.args.get('user')
+    chain_id = request.args.get('chain')
 
-@app.route('/api/streams/<user>/cancelled', methods=['GET','POST'])
-def get_cancelled_streams(user):
-    pass
-
-@app.route('/api/streams/<user>/active', methods=['GET','POST'])
-def get_active_streams(user):
-    pass
-
-@app.route('/api/streams/<user>/completed', methods=['GET','POST'])
-def get_completed_streams(user):
-    pass
+    if user and chain_id:
+        try:
+            contract = get_stream_contract_by_chain(chain_id)
+            total_user_streams = contract.functions.totalUserStreams(user).call()
+            user_stream_data = kava_evm_testnet_stream_contract.functions.user
+        except:
+            pass

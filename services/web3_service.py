@@ -3,14 +3,36 @@ from web3 import Web3
 from utils.consts import AjiraPayStreamConsts
 from artifacts.abis.kava_stream_testnet import kava_testnet_stream_abi
 from artifacts.abis.kava_stream_mainnet import kava_mainnet_stream_abi
+from artifacts.abis.kava_stream_testnet_v2 import kava_testnet_v2_stream_abi
 import traceback
 from services.logger_service import LoggerService
 
 logger_service = LoggerService()
 
 chains = {
-    'mainnet': AjiraPayStreamConsts.KAVA_EVM_MAINNET_CHAIN_ID,
-    'testnet': AjiraPayStreamConsts.KAVA_EVM_TESNET_CHAIN_ID
+    'kava_evm_mainnet': AjiraPayStreamConsts.KAVA_EVM_MAINNET_CHAIN_ID,
+    'kava_evm_testnet': AjiraPayStreamConsts.KAVA_EVM_TESNET_CHAIN_ID,
+
+    'ethereum_mainnet': AjiraPayStreamConsts.ETHEREUM_MAINNET_CHAIN_ID,
+    'ethereum_goerli': AjiraPayStreamConsts.ETHEREUM_GOERLI_CHAIN_ID,
+
+    'optimism_mainnet': AjiraPayStreamConsts.OPTIMISM_MAINNET_CHAIN_ID,
+    'optimism_goerli': AjiraPayStreamConsts.OPTIMISM_GOERLI_CHAIN_ID,
+
+    'arbitrum_one_mainnet': AjiraPayStreamConsts.ARBITRUM_ONE_MAINNET_CHAIN_ID,
+    'arbitrum_goerli': AjiraPayStreamConsts.ARBITRUM_ONE_GOERLI_TESTNET_CHAIN_ID,
+
+    'polygon_mainnet': AjiraPayStreamConsts.POLYGON_MAINNET_CHAIN_ID,
+    'polygon_mumbai': AjiraPayStreamConsts.POLYGON_MUMBAI_CHAIN_ID,
+
+    'avalanche_mainnet': AjiraPayStreamConsts.AVALANCHE_MAINNET_CHAIN_ID,
+    'avalanche_testnet': AjiraPayStreamConsts.AVALANCHE_TESTNET_CHAIN_ID,
+
+    'celo_mainnet': AjiraPayStreamConsts.CELO_MAINNET_CHAIN_ID,
+    'celo_testnet': AjiraPayStreamConsts.CELO_TESTNET_CHAIN_ID,
+
+    'bsc_mainnet': AjiraPayStreamConsts.BSC_MAINNET_CHAIN_ID,
+    'bsc_testnet': AjiraPayStreamConsts.BSC_TESTNET_CHAIN_ID
 }
 
 @singleton
@@ -51,8 +73,10 @@ class Web3Service(object):
                         abi=kava_mainnet_stream_abi)
                 elif chain == chains['testnet']:
                     active_stream_contract = web3_service.eth.contract(
-                        address = AjiraPayStreamConsts.kava_evm_testnet_stream_contract_address,
-                        abi=kava_testnet_stream_abi)
+                        #address = AjiraPayStreamConsts.kava_evm_testnet_stream_contract_address,
+                        #abi=kava_testnet_stream_abi)
+                        address = AjiraPayStreamConsts.kava_evm_testnet_stream_contract_address_v2,
+                        abi=kava_testnet_v2_stream_abi)
                 else:
                     active_stream_contract = None
                 return active_stream_contract
