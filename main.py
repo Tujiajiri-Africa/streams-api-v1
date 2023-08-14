@@ -172,7 +172,7 @@ def get_user_stream_data():
                                 'tokenAddress': token_address,
                                 #'isEntity': stream_data[10],
                                 #'asset': token_info,
-                                'withdrawnAmount': stream_data[7],
+                                'totalAmountWithdrawn': stream_data[7],
                                 'protocolFeeAmount': stream_data[9],
                                 #'balances': balances,
                                 'type': stream_types['outgoing'] if stream_data[0] == user else stream_types['incoming']
@@ -249,7 +249,8 @@ def get_stream_by_id(id):
                     'senderBalance': sender_balance,
                     'recipientBalance': recipient_balance,
                     'totalAmountStreamed': total_amount_streamed,
-                    'remainingBalance': remaining_balance
+                    'remainingBalance': remaining_balance,
+                    'totalAmountWithdrawn': stream_info[7]
                 }
 
                 token_info = get_er20_contract_from_address(int(chain_id), token_address)
@@ -326,9 +327,9 @@ def fetch_user_balances_by_stream(id):
     try:
         stream_contract = load_stream_contract_by_chain(int(chain_id))
         if stream_contract is not None:
-            userData = stream_contract.functions.getStream(int(id)).call()
-            sender = userData[0] 
-            recipient = userData[1]
+            stream_info = stream_contract.functions.getStream(int(id)).call()
+            sender = stream_info[0] 
+            recipient = stream_info[1]
 
             remaining_balance = stream_contract.functions.getRemainingBalance(int(id)).call()
             sender_balance = stream_contract.functions.getSenderBalance(int(id)).call()
@@ -339,7 +340,8 @@ def fetch_user_balances_by_stream(id):
                 'senderBalance': sender_balance,
                 'recipientBalance': recipient_balance,
                 'totalAmountStreamed': total_amount_streamed,
-                'remainingBalance': remaining_balance
+                'remainingBalance': remaining_balance,
+                'totalAmountWithdrawn': stream_info[7]
             }
 
             return jsonify({
