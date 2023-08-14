@@ -121,13 +121,85 @@ class Web3Service(object):
                 if chain == chains['mainnet']:
                     active_stream_contract = web3_service.eth.contract(
                         address = AjiraPayStreamConsts.kava_evm_mainnet_stream_contract_address,
-                        abi=kava_mainnet_stream_abi)
+                        abi=kava_mainnet_stream_abi
+                    )
                 elif chain == chains['testnet']:
                     active_stream_contract = web3_service.eth.contract(
                         #address = AjiraPayStreamConsts.kava_evm_testnet_stream_contract_address,
                         #abi=kava_testnet_stream_abi)
                         address = AjiraPayStreamConsts.kava_evm_testnet_stream_contract_address_v2,
-                        abi=kava_testnet_v2_stream_abi)
+                        abi=kava_testnet_v2_stream_abi
+                    )
+                elif chain == chains['ethereum_mainnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address = AjiraPayStreamConsts.ethereum_mainnet_stream_contract_address,
+                        abi = ethereum_mainnet_stream_abi
+                    )
+                elif chain == chains['ethereum_goerli']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address = AjiraPayStreamConsts.ethereum_goerli_stream_contract_address,
+                        abi=ethereum_goerli_stream_abi
+                    )
+                elif chain == chains['polygon_mainnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.polygon_mainnet_stream_contract_address,
+                        abi=polygon_mainnet_stream_abi
+                    )
+                elif chain == chains['polygon_mumbai']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.polygon_mumbai_stream_contract_address,
+                        abi=polygon_mumbai_stream_abi
+                    )
+                elif chain == chains['avalanche_mainnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.avalanche_mainnet_stream_contract_address,
+                        abi=avalanche_mainnet_stream_abi
+                    )
+                elif chain == chains['avalanche_testnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.avalanche_testnet_stream_contract_address,
+                        abi=avalanche_testnet_stream_abi
+                    )
+                elif chain == chains['optimism_mainnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.optimism_mainnet_stream_contract_address,
+                        abi=optimism_mainnet_stream_abi
+                    )
+                elif chain == chains['optimism_goerli']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.optimism_goerli_stream_contract_address,
+                        abi=optimism_goerli_stream_abi
+                    )
+                elif chain == chains['celo_mainnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.celo_mainnet_stream_contract_address,
+                        abi=celo_mainnet_stream_abi
+                    )
+                elif chain == chains['celo_testnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.celo_testnet_stream_contract_address,
+                        abi=celo_testnet_stream_abi
+                    )
+                elif chain == chains['bsc_mainnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.bsc_mainnet_stream_contract_address,
+                        abi=bsc_testnet_stream_abi
+                    )
+                elif chain == chains['bsc_testnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.bsc_testnet_stream_contract_address,
+                        abi=bsc_testnet_stream_abi
+                    )
+                elif chain == chains['arbitrum_one_mainnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.arbitrum_one_mainnet_stream_contract_address,
+                        abi=arbitrum_one_mainnet_stream_abi
+                    )
+                elif chain == chains['arbitrum_one_goerli']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.arbitrum_one_mainnet_stream_contract_address,
+                        abi=arbitrum_one_testnet_stream_abi
+                    )
                 else:
                     active_stream_contract = None
                 return active_stream_contract
