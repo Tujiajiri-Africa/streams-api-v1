@@ -55,6 +55,9 @@ class AjiraPayStreamConsts(object):
     BSC_MAINNET_RPC = os.environ.get('BSC_MAINNET_RPC')
     BSC_TESTNET_RPC = os.environ.get('BSC_TESTNET_RPC')
 
+    POLYGON_MAINNET_RPC = os.environ.get('POLYGON_MAINNET_RPC')
+    POLYGIN_MUMBAI_RPC = os.environ.get('POLYGIN_MUMBAI_RPC')
+
     kava_evm_testnet_stream_contract_address = '0xE1Ac6Ed23d398D0DFc5263De260Ec7946a652c6E'
     kava_evm_testnet_stream_contract_address_v2 = '0xDe6D37703cd63e398d19a35E20a527aa3Be52252'
     kava_evm_mainnet_stream_contract_address = ''

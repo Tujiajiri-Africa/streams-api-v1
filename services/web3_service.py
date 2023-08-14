@@ -20,7 +20,7 @@ chains = {
     'optimism_goerli': AjiraPayStreamConsts.OPTIMISM_GOERLI_CHAIN_ID,
 
     'arbitrum_one_mainnet': AjiraPayStreamConsts.ARBITRUM_ONE_MAINNET_CHAIN_ID,
-    'arbitrum_goerli': AjiraPayStreamConsts.ARBITRUM_ONE_GOERLI_TESTNET_CHAIN_ID,
+    'arbitrum_one_goerli': AjiraPayStreamConsts.ARBITRUM_ONE_GOERLI_TESTNET_CHAIN_ID,
 
     'polygon_mainnet': AjiraPayStreamConsts.POLYGON_MAINNET_CHAIN_ID,
     'polygon_mumbai': AjiraPayStreamConsts.POLYGON_MUMBAI_CHAIN_ID,
@@ -40,10 +40,38 @@ class Web3Service(object):
     @staticmethod
     def get_kava_evm_rpc_by_chain(chain):
         try:
-            if chain == chains['mainnet']:
+            if chain == chains['kava_evm_mainnet']:
                 return AjiraPayStreamConsts.kava_evm_mainnet_rpc
-            elif chain == chains['testnet']:
+            elif chain == chains['kava_evm_testnet']:
                 return AjiraPayStreamConsts.kava_evm_tesnet_archive_websocket_archive
+            elif chain == chains['ethereum_mainnet']:
+                return AjiraPayStreamConsts.ETHEREUM_MAINNET_RPC
+            elif chain == chains['ethereum_goerli']:
+                return AjiraPayStreamConsts.ETHEREUM_GOERLI_RPC
+            elif chain == chains['optimism_mainnet']:
+                return AjiraPayStreamConsts.OPTIMISM_MAINNET_RPC
+            elif chain == chains['optimism_goerli']:
+                return AjiraPayStreamConsts.OPTIMISM_GOERLI_RPC
+            elif chain == chains['arbitrum_one_mainnet']:
+                return AjiraPayStreamConsts.ARBITRUM_MAINNET_RPC
+            elif chain == chains['arbitrum_one_goerli']:
+                return AjiraPayStreamConsts.ARBITRUM_GOERLI_RPC
+            elif chain == chains['bsc_mainnet']:
+                return AjiraPayStreamConsts.BSC_MAINNET_RPC
+            elif chain == chains['bsc_testnet']:
+                return AjiraPayStreamConsts.BSC_TESTNET_RPC
+            elif chain == chains['avalanche_mainnet']:
+                return AjiraPayStreamConsts.AVALANCHE_MAINNET_RPC
+            elif chain == chains['avalanche_testnet']:
+                return AjiraPayStreamConsts.AVALANCHE_TESTNET_RPC
+            elif chain == chains['celo_mainnet']:
+                return AjiraPayStreamConsts.CELO_MAINNET_RPC
+            elif chain == chains['celo_testnet']:
+                return AjiraPayStreamConsts.CELO_TESTNET_RPC
+            elif chain == chains['polygon_mainnet']:
+                return AjiraPayStreamConsts.POLYGON_MAINNET_RPC
+            elif chain == chains['polygon_mumbai']:
+                return AjiraPayStreamConsts.POLYGIN_MUMBAI_RPC
             else:
                 return None
         except:
