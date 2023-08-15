@@ -302,7 +302,7 @@ def get_stream_by_id(id):
                     'totalAmountWithdrawn': format(formated_total_amount_withdrawn, ".3f") if formated_total_amount_withdrawn is not None else None
                 }
                 
-                if start_time == 0 or stop_time == 0 or streamStatus[0] is None:
+                if start_time != 0 and stop_time != 0 and streamStatus[0] is not None:
                     status = compare_stream_durations(start_time, stop_time, streamStatus[0])
                 else:
                     status = None
