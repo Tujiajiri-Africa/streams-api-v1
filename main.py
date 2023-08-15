@@ -320,7 +320,7 @@ def get_stream_by_id(id):
                         withdrawn_percentage = format(float((formated_total_amount_withdrawn / float(balances['totalAmountStreamed'])) * 100), ".2f") if \
                             formated_total_amount_withdrawn is not None else None
                     else:
-                        withdrawn_percentage
+                        withdrawn_percentage = 0
                 else:
                     withdrawn_percentage = 0
 
