@@ -38,6 +38,8 @@ stream_statuses = {
     'cancelled': 'Cancelled'
 }
 
+ZERO_ADDRESS = "0x0000000000000000000000000000000000000000"
+
 def get_er20_contract_from_address(chain, token_address):
     return web3_service.get_token_info(
         chain=chain, 
@@ -47,30 +49,43 @@ def get_er20_contract_from_address(chain, token_address):
 def load_stream_contract_by_chain(chain_id):
     return web3_service.get_stream_contract_by_chain(chain_id)
 
-def compare_stream_durations(start_time, stop_time) -> str:
+def compare_stream_durations(start_time, stop_time, is_cancelled) -> str:
     now  = int(datetime.now().timestamp())
     start = int(start_time)
     status = ""
     stop = int(stop_time)
 
     try:
-        if start_time is not None and stop_time is not None:
-            try:
-                if start > now:
-                    status = stream_statuses['pending']
-                elif now >= start and now <= stop:
-                    status = stream_statuses['active']
-                elif now > stop:
-                    status = stream_statuses['completed']
-            except:
-                traceback.print_exc()
-                logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        if is_cancelled and is_cancelled is not None:
+            status = stream_statuses['cancelled']
         else:
-            status = None
+            if start_time is not None and stop_time is not None:
+                try:
+                    if start > now:
+                        status = stream_statuses['pending']
+                    elif now >= start and now <= stop:
+                        status = stream_statuses['active']
+                    elif now > stop:
+                        status = stream_statuses['completed']
+                except:
+                    traceback.print_exc()
+                    logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            else:
+                status = None
         return status
     except Exception as e:
         traceback.print_exc()
         logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+
+def calculate_rate_per_second(deposit, start_time, stop_time, token_decimals):
+    duration = int(stop_time) - int(start_time)
+    if duration > 0: 
+        rate = deposit / duration
+        rate = rate / (10 ** token_decimals)
+        rate = format(rate, ".4f")
+    else:
+        rate = 0
+    return rate
 
 def handle_new_stream_creation_event(event):
     try:
@@ -225,6 +240,7 @@ def get_user_stream_data():
 def get_stream_by_id(id):
     try:
         chain_id = request.args.get('chain')
+        user = request.args.get('user')
         stream_contract = load_stream_contract_by_chain(int(chain_id))
 
         if stream_contract is not None:
@@ -237,41 +253,93 @@ def get_stream_by_id(id):
                 start_time = stream_info[4]
                 stop_time = stream_info[5]
                 token_address = stream_info[2]
-
-                remaining_balance = stream_contract.functions.getRemainingBalance(streamId).call()
-                sender_balance = stream_contract.functions.getSenderBalance(streamId).call()
-                recipient_balance = stream_contract.functions.getRecipientBalance(streamId).call()
-                total_amount_streamed = stream_contract.functions.getTotalAmountStreamed(streamId).call()
-
-                streamStatus = stream_info[11]
-
-                balances = {
-                    'senderBalance': sender_balance,
-                    'recipientBalance': recipient_balance,
-                    'totalAmountStreamed': total_amount_streamed,
-                    'remainingBalance': remaining_balance,
-                    'totalAmountWithdrawn': stream_info[7]
-                }
+                total_deposit = stream_info[6]
 
                 token_info = get_er20_contract_from_address(int(chain_id), token_address)
-
                 if token_info is not None:
                     token_info['address'] = token_address
                 else:
                     token_info = None
 
-                user = request.args.get('user')
-                # if user:
-                #     user_active_balance = stream_contract.functions.balanceOf(streamId, user).call()
-                # else:
-                #     user_active_balance = None
+                remaining_balance = stream_contract.functions.getRemainingBalance(streamId).call()
+                sender_balance = stream_contract.functions.getSenderBalance(streamId).call()
+                recipient_balance = stream_contract.functions.getRecipientBalance(streamId).call()
+                total_amount_streamed = stream_contract.functions.getTotalAmountStreamed(streamId).call()
+                
+                streamStatus = stream_info[11]
 
-                # if active_balance is not None:
-                #     withdrawable = True if int(active_balance) > 0 else False
-                # else:
-                #     withdrawable = None
+                if token_info is not None:
+                    token_decimals = token_info.get('decimals', None)
+                else:
+                    token_decimals = None
 
-                status = compare_stream_durations(start_time, stop_time)
+                if token_decimals is not None and token_decimals > 0:
+                    formated_sender_balance = sender_balance / (10 ** token_decimals)
+                    formated_recipient_balance = recipient_balance / (10 ** token_decimals)
+                    formated_total_amount_streamed = total_amount_streamed / (10 ** token_decimals)
+                    formarted_remaining_balance = remaining_balance / (10 ** token_decimals)
+                    formated_total_amount_withdrawn = stream_info[7] / (10 ** token_decimals)
+
+                    formated_deposit_amount = total_deposit / (10 ** token_decimals)
+
+                    formated_protocol_fee_amount =  stream_info[9] / (10 ** token_decimals)
+                else:
+                    formated_sender_balance = None
+                    formated_recipient_balance = None
+                    formated_total_amount_streamed = None
+                    formarted_remaining_balance = None
+                    formated_total_amount_withdrawn = None
+
+                    formated_deposit_amount = None
+
+                    formated_protocol_fee_amount =  None
+
+                balances = {
+                    'senderBalance': format(formated_sender_balance, ".3f") if formated_sender_balance is not None else None,
+                    'recipientBalance': format(formated_recipient_balance, ".3f") if formated_recipient_balance is not None else None,
+                    'totalAmountStreamed': format(formated_total_amount_streamed, ".3f") if formated_total_amount_streamed is not None else None,
+                    'remainingBalance': format(formarted_remaining_balance, ".3f") if formarted_remaining_balance is not None else None,
+                    'totalAmountWithdrawn': format(formated_total_amount_withdrawn, ".3f") if formated_total_amount_withdrawn is not None else None
+                }
+                
+                if start_time == 0 or stop_time == 0 or streamStatus[0] is None:
+                    status = compare_stream_durations(start_time, stop_time, streamStatus[0])
+                else:
+                    status = None
+
+                #%streamed = (total streamed/deposited amount* 100)
+                if total_deposit > 0:
+                    streamed_percentage = format(float((total_amount_streamed /  total_deposit ) * 100), ".2f")
+                    remaining_percentage = format(float((formarted_remaining_balance / total_deposit) * 100), ".2f") if \
+                        formarted_remaining_balance is not None else 0
+                else:
+                    streamed_percentage = 0
+                    remaining_percentage = 0
+                
+                if balances['totalAmountStreamed'] is not None:
+                    if float(balances['totalAmountStreamed']) > 0:
+                        withdrawn_percentage = format(float((formated_total_amount_withdrawn / float(balances['totalAmountStreamed'])) * 100), ".2f") if \
+                            formated_total_amount_withdrawn is not None else None
+                    else:
+                        withdrawn_percentage
+                else:
+                    withdrawn_percentage = 0
+
+                #remaining Percentage = total remaining / total deposited * 100
+
+                rate_per_second = calculate_rate_per_second(total_deposit, start_time, stop_time, token_decimals)
+
+                statistics = {
+                    'streamedPercentage': streamed_percentage,
+                    'withdrawnPercentage': withdrawn_percentage,
+                    'remainingPercentage': remaining_percentage,
+                    #'ratePerSecond': rate_per_second
+                }
+
+                if sender is not None or sender == ZERO_ADDRESS:
+                    type = stream_types['outgoing'] if sender == user else stream_types['incoming']
+                else:
+                    type = None
 
                 return jsonify({
                     'message': 'Success',
@@ -282,23 +350,24 @@ def get_stream_by_id(id):
                         'sender': sender,
                         'recipient': recipient,
                         'streamId': streamId,
-                        'depositedAmount': stream_info[6],
+                        'depositedAmount': format(formated_deposit_amount, ".4f") if formated_deposit_amount is not None else None,
                         'tokenAddress': token_address,
                         'startTime': start_time,
                         'stopTime': stop_time,
                         #'remainingBalance': remaining_balance,
                         #'remainingBalance': stream_info[7],
-                        #'ratePerSecond': stream_info[8],
+                        
                         'createdAt': stream_info[3],
                         'status': status,
-                        'isCancelled': streamStatus[0],
-                        'isDepleted': streamStatus[1],
+                        'isCancelled': streamStatus[0] if streamStatus[0] is not None else None,
+                        'isDepleted': True if total_amount_streamed == total_deposit else False ,
                        # 'isActive': is_active,
-                        'type': stream_types['outgoing'] if sender == user else stream_types['incoming'],
+                        'type': type,
                         #'canWithDraw': withdrawable,
                         'balances': balances,
                         'asset': token_info,
-                        'protocolFeeAmount': stream_info[9],
+                        'protocolFeeAmount': format(formated_protocol_fee_amount, ".3f") if formated_protocol_fee_amount is not None else 0,
+                        'statistics': statistics
                     }
                 })
             else:
