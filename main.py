@@ -166,7 +166,6 @@ def get_user_stream_data():
             stream_contract = load_stream_contract_by_chain(chain_id)
             if stream_contract is not None:
                 total_user_streams = stream_contract.functions.totalStreamsByUser(user).call()
-                print("TOTAL USER STREAMS: ", total_user_streams)
                 if total_user_streams and total_user_streams > 0:
                     for index in range(0, int(total_user_streams)):
                         stream_data = stream_contract.functions.userPaymentStreams(user, index).call()
