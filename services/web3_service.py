@@ -109,7 +109,7 @@ class Web3Service(object):
         rpc = Web3Service.get_rpc_by_chain(chain=chain)
         try:
             if rpc is not None:
-                return Web3(Web3.WebsocketProvider(rpc))
+                return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=300))
         except:
             traceback.print_exc()
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
