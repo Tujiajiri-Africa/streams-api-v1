@@ -110,6 +110,7 @@ class Web3Service(object):
         try:
             if rpc is not None:
                 return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=300))
+                #return Web3(Web3.HTTPProvider(AjiraPayStreamConsts.kava_onfinanility_http_dev_rpc))
         except:
             traceback.print_exc()
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())

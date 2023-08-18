@@ -474,3 +474,153 @@ def fetch_stream_asset_info(id):
             'data': None,
             'message': 'Error! Something went wrong'
         }
+
+@app.route('/api/v1/stream/<int:id>/remaining_balance', methods=['GET'])
+def get_stream_remaining_balance(id):
+    try:
+        chain_id = request.args.get('chain')
+        if chain_id is not None:
+            stream_contract = load_stream_contract_by_chain(int(chain_id))
+            remaining_balance = stream_contract.functions.getRemainingBalance(int(id)).call()
+            return jsonify({
+                'status': True,
+                'status_code': 200,
+                'message': 'Success',
+                'data': remaining_balance
+            })
+        else:
+            return jsonify({
+                'message': 'Chain Id not provided',
+                'status': True,
+                'sattus_code': 200,
+                'data': None
+            })
+    except:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        return {
+            'status': False,
+            'status_code': 500,
+            'data': None,
+            'message': 'Error! Something went wrong'
+    }
+
+@app.route('/api/v1/stream/<int:id>/sender_balance', methods=['GET'])
+def get_stream_sender_balance(id):
+    try:
+        chain_id = request.args.get('chain')
+        if chain_id is not None:
+            stream_contract = load_stream_contract_by_chain(int(chain_id))
+            sender_balance = stream_contract.functions.getSenderBalance(int(id)).call()
+            return jsonify({
+                'status': True,
+                'status_code': 200,
+                'message': 'Success',
+                'data': sender_balance
+            })
+        else:
+            return jsonify({
+                'message': 'Chain Id not provided',
+                'status': True,
+                'sattus_code': 200,
+                'data': None
+            })
+    except:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        return {
+            'status': False,
+            'status_code': 500,
+            'data': None,
+            'message': 'Error! Something went wrong'
+    }
+
+@app.route('/api/v1/stream/<int:id>/recipient_balance', methods=['GET'])
+def get_stream_recipient_balance(id):
+    try:
+        chain_id = request.args.get('chain')
+        if chain_id is not None:
+            stream_contract = load_stream_contract_by_chain(int(chain_id))
+            recipient_balance = stream_contract.functions.getRecipientBalance(int(id)).call()
+            return jsonify({
+                'status': True,
+                'status_code': 200,
+                'message': 'Success',
+                'data': recipient_balance
+            })
+        else:
+            return jsonify({
+                'message': 'Chain Id not provided',
+                'status': True,
+                'sattus_code': 200,
+                'data': None
+            })
+    except:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        return {
+            'status': False,
+            'status_code': 500,
+            'data': None,
+            'message': 'Error! Something went wrong'
+    }
+
+@app.route('/api/v1/stream/<int:id>/total_streamed', methods=['GET'])
+def get_total_streamed(id):
+    try:
+        chain_id = request.args.get('chain')
+        if chain_id is not None:
+            stream_contract = load_stream_contract_by_chain(int(chain_id))
+            total_amount_streamed = stream_contract.functions.getTotalAmountStreamed(int(id)).call()
+            return jsonify({
+                'status': True,
+                'status_code': 200,
+                'message': 'Success',
+                'data': total_amount_streamed
+            })
+        else:
+            return jsonify({
+                'message': 'Chain Id not provided',
+                'status': True,
+                'sattus_code': 200,
+                'data': None
+            })
+    except:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        return {
+            'status': False,
+            'status_code': 500,
+            'data': None,
+            'message': 'Error! Something went wrong'
+    }
+
+@app.route('/api/v1/stream/<int:id>/total_deposit', methods=['GET'])
+def get_total_deposit(id):
+    try:
+        chain_id = request.args.get('chain')
+        if chain_id is not None:
+            stream_contract = load_stream_contract_by_chain(int(chain_id))
+            total_deposit = stream_contract.functions.getStreamDeposit(int(id)).call()
+            return jsonify({
+                'status': True,
+                'status_code': 200,
+                'message': 'Success',
+                'data': total_deposit
+            })
+        else:
+            return jsonify({
+                'message': 'Chain Id not provided',
+                'status': True,
+                'sattus_code': 200,
+                'data': None
+            })
+    except:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        return {
+            'status': False,
+            'status_code': 500,
+            'data': None,
+            'message': 'Error! Something went wrong'
+}
