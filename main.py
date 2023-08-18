@@ -636,7 +636,7 @@ def get_streamed_percentage(id):
 
             if total_amount_streamed is not None and total_deposit is not None:
                 if total_deposit > 0:
-                    streamed_percentage = total_amount_streamed / total_deposit
+                    streamed_percentage = (total_amount_streamed / total_deposit) * 100
                     formated_percentage = format(streamed_percentage, ".2f")
                     return jsonify({
                         'message': 'Success',
@@ -680,24 +680,20 @@ def get_streamed_percentage(id):
 @app.route('/api/v1/stream/<int:id>/withdrawn_amount', methods=['GET'])
 def get_withdrawn_amount(id):
     chain_id = request.args.get('chain')
-    if chain_id is not None:
+    if chain_id:
         try:
             stream_contract = load_stream_contract_by_chain(int(chain_id))
             total_withdrawn = stream_contract.functions.getWithdrawnAmount(int(id)).call()
-            if total_withdrawn:
-                return jsonify({
-                    'nessage': 'Success',
-                    'status': True,
-                    'status_code': 200,
-                    'data': total_withdrawn
-                })
+            if total_withdrawn is not None:
+                amount = total_withdrawn
             else:
-                return jsonify({
-                    'message': 'Success',
-                    'status': True,
-                    'status_code': 200,
-                    'data': None
-                })
+                amount = None
+            return jsonify({
+                'nessage': 'Success',
+                'status': True,
+                'status_code': 200,
+                'data': amount
+            })
         except:
             traceback.print_exc()
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
@@ -709,7 +705,7 @@ def get_withdrawn_amount(id):
             }
     else:
         return jsonify({
-            'message': 'Success',
+            'message': 'Success...',
             'status': True,
             'status_code': 200,
             'data': None

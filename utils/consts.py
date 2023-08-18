@@ -64,6 +64,7 @@ class AjiraPayStreamConsts(object):
     kava_evm_testnet_stream_contract_address_v2 = '0xDe6D37703cd63e398d19a35E20a527aa3Be52252'
     kava_evm_mainnet_stream_contract_address = ''
     kava_evm_testnet_stream_v1_contract_address = '0x7e45CFBB98021D4aB77aF5e801e763E22B0A65EB'
+    kava_evm_testnet_v2_stream_contract_address = '0x6b344771A793E5Ac67867Fab6523d5A781083EeE'
 
     ethereum_mainnet_stream_contract_address = ''
     ethereum_goerli_stream_contract_address = ''
