@@ -677,3 +677,40 @@ def get_streamed_percentage(streamId):
             'message': 'Error! Something went wrong'
         }
 
+@app.route('/api/v1/stream/<int:id>/withdrawn_amount', methods=['GET'])
+def get_withdrawn_amount(streamId):
+    chain_id = request.args.get('chain')
+    if chain_id is not None:
+        try:
+            stream_contract = load_stream_contract_by_chain(int(chain_id))
+            total_withdrawn = stream_contract.functions.getWithdrawnAmount(int(streamId)).call()
+            if total_withdrawn:
+                return jsonify({
+                    'nessage': 'Success',
+                    'status': True,
+                    'status_code': 200,
+                    'data': total_withdrawn
+                })
+            else:
+                return jsonify({
+                    'message': 'Success',
+                    'status': True,
+                    'status_code': 200,
+                    'data': None
+                })
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            return {
+                'status': False,
+                'status_code': 500,
+                'data': None,
+                'message': 'Error! Something went wrong'
+            }
+    else:
+        return jsonify({
+            'message': 'Success',
+            'status': True,
+            'status_code': 200,
+            'data': None
+        })
