@@ -623,4 +623,57 @@ def get_total_deposit(id):
             'status_code': 500,
             'data': None,
             'message': 'Error! Something went wrong'
-}
+        }
+
+@app.route('/api/v1/stream/<int:id>/streamed_percentage', methods=['GET'])
+def get_streamed_percentage(streamId):
+    try:
+        chain_id = request.args.get('chain')
+        if chain_id is not None:
+            stream_contract = load_stream_contract_by_chain(int(chain_id))
+            total_amount_streamed = stream_contract.functions.getTotalAmountStreamed(streamId).call()
+            total_deposit = stream_contract.functions.getStreamDeposit(int(streamId)).call()
+
+            if total_amount_streamed is not None and total_deposit is not None:
+                if total_deposit > 0:
+                    streamed_percentage = total_amount_streamed / total_deposit
+                    formated_percentage = format(streamed_percentage, ".2f")
+                    return jsonify({
+                        'message': 'Success',
+                        'status': True,
+                        'status_code': 200,
+                        'data':  formated_percentage
+                    })
+                else:
+                    return jsonify({
+                        'message': 'Success',
+                        'status': True,
+                        'status_code': 200,
+                        'data':  None
+                    })
+            else:
+                return {
+                    'status': True,
+                    'status_code': 200,
+                    'data': None,
+                    'message': 'No data'
+                }
+
+        else:
+            return {
+                'status': True,
+                'status_code': 200,
+                'data': None,
+                'message': 'Chain not provided'
+            }
+
+    except:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        return {
+            'status': False,
+            'status_code': 500,
+            'data': None,
+            'message': 'Error! Something went wrong'
+        }
+
