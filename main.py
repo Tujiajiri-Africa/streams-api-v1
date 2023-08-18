@@ -626,13 +626,13 @@ def get_total_deposit(id):
         }
 
 @app.route('/api/v1/stream/<int:id>/streamed_percentage', methods=['GET'])
-def get_streamed_percentage(streamId):
+def get_streamed_percentage(id):
     try:
         chain_id = request.args.get('chain')
         if chain_id is not None:
             stream_contract = load_stream_contract_by_chain(int(chain_id))
-            total_amount_streamed = stream_contract.functions.getTotalAmountStreamed(streamId).call()
-            total_deposit = stream_contract.functions.getStreamDeposit(int(streamId)).call()
+            total_amount_streamed = stream_contract.functions.getTotalAmountStreamed(int(id)).call()
+            total_deposit = stream_contract.functions.getStreamDeposit(int(id)).call()
 
             if total_amount_streamed is not None and total_deposit is not None:
                 if total_deposit > 0:
@@ -678,12 +678,12 @@ def get_streamed_percentage(streamId):
         }
 
 @app.route('/api/v1/stream/<int:id>/withdrawn_amount', methods=['GET'])
-def get_withdrawn_amount(streamId):
+def get_withdrawn_amount(id):
     chain_id = request.args.get('chain')
     if chain_id is not None:
         try:
             stream_contract = load_stream_contract_by_chain(int(chain_id))
-            total_withdrawn = stream_contract.functions.getWithdrawnAmount(int(streamId)).call()
+            total_withdrawn = stream_contract.functions.getWithdrawnAmount(int(id)).call()
             if total_withdrawn:
                 return jsonify({
                     'nessage': 'Success',
