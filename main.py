@@ -173,9 +173,12 @@ def get_user_stream_data():
                             streamId = int(stream_data[10])
                             token_address = stream_data[2]
 
+                            total_deposit = stream_contract.functions.getStreamDeposit(int(streamId)).call()
+                            total_withdrawn = stream_contract.functions.getWithdrawnAmount(int(streamId)).call()
+
                             stream_info = {
                                 'streamId': streamId, 
-                                'deposit': stream_data[6],
+                                'deposit': total_deposit,#stream_data[6],
                                 #'ratePerSecond': stream_data[2],
                                 #'remainingBalance': remaining_balance,
                                 'createdAt': stream_data[3],
@@ -186,7 +189,7 @@ def get_user_stream_data():
                                 'tokenAddress': token_address,
                                 #'isEntity': stream_data[10],
                                 #'asset': token_info,
-                                'totalAmountWithdrawn': stream_data[7],
+                                'totalAmountWithdrawn': total_withdrawn, #stream_data[7],
                                 'protocolFeeAmount': stream_data[9],
                                 #'balances': balances,
                                 'type': stream_types['outgoing'] if stream_data[0] == user else stream_types['incoming']
