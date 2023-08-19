@@ -175,6 +175,16 @@ def get_user_stream_data():
 
                             total_deposit = stream_contract.functions.getStreamDeposit(int(streamId)).call()
                             total_withdrawn = stream_contract.functions.getWithdrawnAmount(int(streamId)).call()
+                            startTime = stream_contract.functions.getStartTime(int(streamId)).call()
+                            stopTime = stream_contract.functions.getStopTime(int(streamId)).call()
+                            
+                            streamStatus = stream_data[11]
+
+                            if startTime != 0 and stopTime != 0 and stream_data[11] is not None:
+                                status = compare_stream_durations(startTime, stopTime, streamStatus[0])
+                            else:
+                                status = None
+                            #status = stream_contract.functions.getStatus(int(streamId)).call()
 
                             stream_info = {
                                 'streamId': streamId, 
@@ -182,8 +192,8 @@ def get_user_stream_data():
                                 #'ratePerSecond': stream_data[2],
                                 #'remainingBalance': remaining_balance,
                                 'createdAt': stream_data[3],
-                                'startTime': stream_data[4],
-                                'stopTime': stream_data[5],
+                                'startTime': startTime,#stream_data[4],
+                                'stopTime': stopTime, #stream_data[5],
                                 'recipient': stream_data[1],
                                 'sender': stream_data[0],
                                 'tokenAddress': token_address,
@@ -192,6 +202,7 @@ def get_user_stream_data():
                                 'totalAmountWithdrawn': total_withdrawn, #stream_data[7],
                                 'protocolFeeAmount': stream_data[9],
                                 #'balances': balances,
+                                'status': status,
                                 'type': stream_types['outgoing'] if stream_data[0] == user else stream_types['incoming']
                             }
 
@@ -329,7 +340,7 @@ def get_stream_by_id(id):
 
                 #remaining Percentage = total remaining / total deposited * 100
 
-                rate_per_second = calculate_rate_per_second(total_deposit, start_time, stop_time, token_decimals)
+                #rate_per_second = calculate_rate_per_second(total_deposit, start_time, stop_time, token_decimals)
 
                 statistics = {
                     'streamedPercentage': streamed_percentage,
@@ -708,8 +719,147 @@ def get_withdrawn_amount(id):
             }
     else:
         return jsonify({
-            'message': 'Success...',
+            'message': 'Success',
+            'status': True,
+            'status_code': 200,
+            'data': None
+    })
+
+@app.route('/api/v1/stream/<int:id>/protocol_fees', methods=['GET'])
+def get_protocol_fees_per_stream(id):
+    chain_id = request.args.get('chain')
+    if chain_id:
+        try:
+            stream_contract = load_stream_contract_by_chain(int(chain_id))
+            total_fees_paid = stream_contract.functions.getProtocolFees(int(id)).call()
+            if total_fees_paid is not None:
+                amount = total_fees_paid
+            else:
+                amount = None
+            return jsonify({
+                'nessage': 'Success',
+                'status': True,
+                'status_code': 200,
+                'data': amount
+            })
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            return {
+                'status': False,
+                'status_code': 500,
+                'data': None,
+                'message': 'Error! Something went wrong'
+            }
+    else:
+        return jsonify({
+            'message': 'Success',
+            'status': True,
+            'status_code': 200,
+            'data': None
+        })    
+    
+@app.route('/api/v1/asset/total_liquidity', methods=['GET'])
+def get_total_liquidity_per_asset():
+    chain_id = request.args.get('chain')
+    asset_address = request.args.get('asset')
+    if chain_id:
+        try:
+            stream_contract = load_stream_contract_by_chain(int(chain_id))
+            total_liquidity = stream_contract.functions.totalLiquidityPerAsset(asset_address).call()
+            if total_liquidity is not None:
+                amount = total_liquidity
+            else:
+                amount = None
+            return jsonify({
+                'nessage': 'Success',
+                'status': True,
+                'status_code': 200,
+                'data': amount
+            })
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            return {
+                'status': False,
+                'status_code': 500,
+                'data': None,
+                'message': 'Error! Something went wrong'
+            }
+    else:
+        return jsonify({
+            'message': 'Success',
             'status': True,
             'status_code': 200,
             'data': None
         })
+
+@app.route('/api/v1/asset/total_fees', methods=['GET'])
+def get_protocol_fees_per_asset():
+    chain_id = request.args.get('chain')
+    asset_address = request.args.get('asset')
+    if chain_id:
+        try:
+            stream_contract = load_stream_contract_by_chain(int(chain_id))
+            total_protocol_fees = stream_contract.functions.totalProtocolFeesByAsset(asset_address).call()
+            if total_protocol_fees is not None:
+                amount = total_protocol_fees
+            else:
+                amount = None
+            return jsonify({
+                'nessage': 'Success',
+                'status': True,
+                'status_code': 200,
+                'data': amount
+            })
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            return {
+                'status': False,
+                'status_code': 500,
+                'data': None,
+                'message': 'Error! Something went wrong'
+            }
+    else:
+        return jsonify({
+            'message': 'Success',
+            'status': True,
+            'status_code': 200,
+            'data': None
+        })      
+
+@app.route('/api/v1/stream/<int:id>/rate_per_second', methods=['GET'])
+def get_stream_rate_per_second(id):
+    chain_id = request.args.get('chain')
+
+    if chain_id:
+        try:
+            stream_contract = load_stream_contract_by_chain(int(chain_id))
+            rate_per_second = stream_contract.functions.getRatePerSecond(int(id)).call()
+            if rate_per_second is not None:
+                amount = rate_per_second
+            else:
+                amount = None
+            return jsonify({
+                'nessage': 'Success',
+                'status': True,
+                'status_code': 200,
+                'data': amount
+            })
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            return {
+                'status': False,
+                'status_code': 500,
+                'data': None,
+                'message': 'Error! Something went wrong'
+            }
+    else:
+        return jsonify({
+            'message': 'Success',
+            'status': True,
+            'status_code': 200,
+            'data': None
+        }) 
