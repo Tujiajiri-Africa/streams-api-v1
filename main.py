@@ -308,11 +308,11 @@ def get_stream_by_id(id):
                     formated_protocol_fee_amount =  None
 
                 balances = {
-                    'senderBalance': format(formated_sender_balance, ".6f") if formated_sender_balance is not None else None,
-                    'recipientBalance': format(formated_recipient_balance, ".6f") if formated_recipient_balance is not None else None,
-                    'totalAmountStreamed': format(formated_total_amount_streamed, ".6f") if formated_total_amount_streamed is not None else None,
-                    'remainingBalance': format(formarted_remaining_balance, ".6f") if formarted_remaining_balance is not None else None,
-                    'totalAmountWithdrawn': format(formated_total_amount_withdrawn, ".6f") if formated_total_amount_withdrawn is not None else None
+                    'senderBalance': format(formated_sender_balance, ".8f") if formated_sender_balance is not None else None,
+                    'recipientBalance': format(formated_recipient_balance, ".8f") if formated_recipient_balance is not None else None,
+                    'totalAmountStreamed': format(formated_total_amount_streamed, ".8f") if formated_total_amount_streamed is not None else None,
+                    'remainingBalance': format(formarted_remaining_balance, ".8f") if formarted_remaining_balance is not None else None,
+                    'totalAmountWithdrawn': format(formated_total_amount_withdrawn, ".8f") if formated_total_amount_withdrawn is not None else None
                 }
                 
                 if start_time != 0 and stop_time != 0 and streamStatus[0] is not None:
@@ -363,7 +363,7 @@ def get_stream_by_id(id):
                         'sender': sender,
                         'recipient': recipient,
                         'streamId': streamId,
-                        'depositedAmount': format(formated_deposit_amount, ".6f") if formated_deposit_amount is not None else None,
+                        'depositedAmount': format(formated_deposit_amount, ".8f") if formated_deposit_amount is not None else None,
                         'tokenAddress': token_address,
                         'startTime': start_time,
                         'stopTime': stop_time,
