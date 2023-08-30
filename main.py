@@ -864,7 +864,7 @@ def get_stream_rate_per_second(id):
             'data': None
         }) 
     
-@app.route('/api/v1/<user>/fee_portfolio_per_asset', methods=['GET'])
+@app.route('/api/v1/fees/<user>/total_fees_per_asset', methods=['GET'])
 def get_user_fee_portfolio_per_asset(user):
     chain_id = request.args.get('chain')
     fee_data = []
@@ -893,7 +893,7 @@ def get_user_fee_portfolio_per_asset(user):
                     'asset_address': assets[i],
                     'asset_name': asset_info.get('name', None),
                     'asset_symbol': asset_info.get('symbol', None),
-                    'total_fees': fee_amount_formated
+                    'total_fees': format(fee_amount_formated, ".3f") if fee_amount_formated else 0
                 })
 
             return jsonify({
