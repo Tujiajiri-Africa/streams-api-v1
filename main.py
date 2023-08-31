@@ -956,7 +956,7 @@ def het_total_user_streams_by_category(user):
                 'user_address': user,
                 'chain_id': chain_id,
                 'total_streams': format(total_user_streams, ".2f"),
-                'total_incoming_streams': format(total_incoming_streams, ".2f"),
+                'totalIncomingStreams': format(total_incoming_streams, ".2f"),
                 'total_outgoing_streams': format(total_outgoing_streams, ".2f")
             })
 
