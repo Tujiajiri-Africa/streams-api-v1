@@ -178,6 +178,15 @@ def get_user_stream_data():
                             startTime = stream_contract.functions.getStartTime(int(streamId)).call()
                             stopTime = stream_contract.functions.getStopTime(int(streamId)).call()
                             
+                            total_amount_streamed = stream_contract.functions.getTotalAmountStreamed(int(streamId)).call()
+                            
+                            if total_amount_streamed is not None and total_deposit is not None:
+                                if total_deposit > 0:
+                                    streamed_percentage = (total_amount_streamed / total_deposit) * 100
+                                    formated_percentage = format(streamed_percentage, ".2f")
+                                else:
+                                    formated_percentage = 0
+
                             streamStatus = stream_data[11]
 
                             if startTime != 0 and stopTime != 0 and stream_data[11] is not None:
@@ -203,7 +212,8 @@ def get_user_stream_data():
                                 'protocolFeeAmount': stream_data[9],
                                 #'balances': balances,
                                 'status': status,
-                                'type': stream_types['outgoing'] if stream_data[0] == user else stream_types['incoming']
+                                'type': stream_types['outgoing'] if stream_data[0] == user else stream_types['incoming'],
+                                'percentageStreamed': formated_percentage
                             }
 
                             data.append(stream_info)
