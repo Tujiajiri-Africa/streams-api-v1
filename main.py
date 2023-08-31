@@ -955,9 +955,9 @@ def het_total_user_streams_by_category(user):
             result.append({
                 'user_address': user,
                 'chain_id': chain_id,
-                'total_streams': total_user_streams,
-                'total_incoming_streams': total_incoming_streams,
-                'total_outgoing_streams': total_outgoing_streams
+                'total_streams': format(total_user_streams, ".2f"),
+                'total_incoming_streams': format(total_incoming_streams, ".2f"),
+                'total_outgoing_streams': format(total_outgoing_streams, "2.f")
             })
 
             return jsonify({
