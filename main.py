@@ -918,3 +918,67 @@ def get_user_fee_portfolio_per_asset(user):
             'status_code': 200,
             'data': None
         }) 
+
+@app.route('/api/v1/streams/<user>/total_streams_by_category', methods=['GET'])
+def het_total_user_streams_by_category(user):
+    chain_id = request.args.get('chain')
+    data = []
+    result = []
+    
+    if chain_id and user:
+        try:
+            total_incoming_streams = 0
+            total_outgoing_streams = 0
+
+            stream_contract = load_stream_contract_by_chain(int(chain_id))
+            total_user_streams = stream_contract.functions.totalStreamsByUser(user).call()
+            for index in range(0, int(total_user_streams)):
+
+                stream_data = stream_contract.functions.userPaymentStreams(user, index).call()
+                if stream_data is not None:
+                    stream_info = {
+                       'createdAt': stream_data[3],
+                        'type': stream_types['outgoing'] if stream_data[0] == user else stream_types['incoming']
+                    }
+
+                    data.append(stream_info)
+                
+            data.sort(key=lambda x: x['createdAt'], reverse=True)
+
+            incoming_streams = [i for i in data if i['type'] == 'Incoming']
+
+            outgoing_streams = [i for i in data if i['type'] == 'Outgoing']
+
+            total_incoming_streams += len(incoming_streams)
+            total_outgoing_streams += len(outgoing_streams)
+
+            result.append({
+                'user_address': user,
+                'chain_id': chain_id,
+                'total_streams': total_user_streams,
+                'total_incoming_streams': total_incoming_streams,
+                'total_outgoing_streams': total_outgoing_streams
+            })
+
+            return jsonify({
+                'nessage': 'Success',
+                'status': True,
+                'status_code': 200,
+                'data': result
+            })
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            return {
+                'status': False,
+                'status_code': 500,
+                'data': None,
+                'message': 'Error! Something went wrong'
+            }
+    else:
+        return jsonify({
+            'message': 'Success',
+            'status': True,
+            'status_code': 200,
+            'data': None
+        }) 
