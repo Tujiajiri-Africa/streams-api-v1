@@ -961,7 +961,7 @@ def het_total_user_streams_by_category(user):
             })
 
             return jsonify({
-                'nessage': 'Success',
+                'message': 'Success',
                 'status': True,
                 'status_code': 200,
                 'data': result
