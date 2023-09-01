@@ -934,7 +934,7 @@ def get_user_fee_portfolio_per_asset(user):
 def het_total_user_streams_by_category(user):
     chain_id = request.args.get('chain')
     data = []
-    result = []
+    result = {}
     
     if chain_id and user:
         try:
@@ -963,12 +963,12 @@ def het_total_user_streams_by_category(user):
             total_incoming_streams += len(incoming_streams)
             total_outgoing_streams += len(outgoing_streams)
 
-            result.append({
+            result.update({
                 'user_address': user,
                 'chain_id': chain_id,
-                'total_streams': format(total_user_streams, ".2f"),
-                'totalIncomingStreams': format(total_incoming_streams, ".2f"),
-                'totalOutgoingStreams': format(total_outgoing_streams, ".2f")
+                'totalStreams': format(total_user_streams, ".2f") if total_user_streams else 0,
+                'totalIncomingStreams': format(total_incoming_streams, ".2f") if total_incoming_streams else 0,
+                'totalOutgoingStreams': format(total_outgoing_streams, ".2f") if total_outgoing_streams else 0
             })
 
             return jsonify({
