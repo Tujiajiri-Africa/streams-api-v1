@@ -276,7 +276,7 @@ def get_stream_by_id(id):
                 start_time = stream_info[4]
                 stop_time = stream_info[5]
                 token_address = stream_info[2]
-                total_deposit = stream_info[6]
+                #total_deposit = stream_info[6]
 
                 token_info = get_er20_contract_from_address(int(chain_id), token_address)
                 if token_info is not None:
@@ -288,7 +288,8 @@ def get_stream_by_id(id):
                 sender_balance = stream_contract.functions.getSenderBalance(streamId).call()
                 recipient_balance = stream_contract.functions.getRecipientBalance(streamId).call()
                 total_amount_streamed = stream_contract.functions.getTotalAmountStreamed(streamId).call()
-                
+                total_deposit = stream_contract.functions.getStreamDeposit(int(streamId)).call()
+
                 streamStatus = stream_info[11]
 
                 if token_info is not None:
