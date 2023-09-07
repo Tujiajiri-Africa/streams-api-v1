@@ -5,6 +5,11 @@ kava_evm_reward_escrow_v1_abi = [
 				"internalType": "address",
 				"name": "_rewardToken",
 				"type": "address"
+			},
+			{
+				"internalType": "address payable",
+				"name": "_treasury",
+				"type": "address"
 			}
 		],
 		"stateMutability": "nonpayable",
@@ -87,7 +92,7 @@ kava_evm_reward_escrow_v1_abi = [
 				"type": "uint256"
 			}
 		],
-		"name": "ApproveRewardSource",
+		"name": "LogApproveRewardSource",
 		"type": "event"
 	},
 	{
@@ -124,26 +129,7 @@ kava_evm_reward_escrow_v1_abi = [
 				"type": "uint256"
 			}
 		],
-		"name": "ClaimReward",
-		"type": "event"
-	},
-	{
-		"anonymous": False,
-		"inputs": [
-			{
-				"indexed": True,
-				"internalType": "address",
-				"name": "previousOwner",
-				"type": "address"
-			},
-			{
-				"indexed": True,
-				"internalType": "address",
-				"name": "newOwner",
-				"type": "address"
-			}
-		],
-		"name": "OwnershipTransferred",
+		"name": "LogClaimReward",
 		"type": "event"
 	},
 	{
@@ -162,7 +148,7 @@ kava_evm_reward_escrow_v1_abi = [
 				"type": "uint256"
 			}
 		],
-		"name": "PauseRewardEscrow",
+		"name": "LogPauseRewardEscrow",
 		"type": "event"
 	},
 	{
@@ -187,7 +173,38 @@ kava_evm_reward_escrow_v1_abi = [
 				"type": "uint256"
 			}
 		],
-		"name": "RevokeRewardSource",
+		"name": "LogRevokeRewardSource",
+		"type": "event"
+	},
+	{
+		"anonymous": False,
+		"inputs": [
+			{
+				"indexed": True,
+				"internalType": "address",
+				"name": "caller",
+				"type": "address"
+			},
+			{
+				"indexed": True,
+				"internalType": "uint256",
+				"name": "prevDurationBeweenClaims",
+				"type": "uint256"
+			},
+			{
+				"indexed": True,
+				"internalType": "uint256",
+				"name": "newDurationBetweenClaims",
+				"type": "uint256"
+			},
+			{
+				"indexed": False,
+				"internalType": "uint256",
+				"name": "timestamp",
+				"type": "uint256"
+			}
+		],
+		"name": "LogSetDurationBetweenClaims",
 		"type": "event"
 	},
 	{
@@ -218,7 +235,7 @@ kava_evm_reward_escrow_v1_abi = [
 				"type": "uint256"
 			}
 		],
-		"name": "SetRewardStreamPeriodInWeeks",
+		"name": "LogSetRewardStreamPeriodInWeeks",
 		"type": "event"
 	},
 	{
@@ -249,7 +266,7 @@ kava_evm_reward_escrow_v1_abi = [
 				"type": "uint256"
 			}
 		],
-		"name": "SetRewardToken",
+		"name": "LogSetRewardToken",
 		"type": "event"
 	},
 	{
@@ -268,7 +285,7 @@ kava_evm_reward_escrow_v1_abi = [
 				"type": "uint256"
 			}
 		],
-		"name": "UnPauseRewardEscrow",
+		"name": "LogUnPauseRewardEscrow",
 		"type": "event"
 	},
 	{
@@ -299,7 +316,38 @@ kava_evm_reward_escrow_v1_abi = [
 				"type": "uint256"
 			}
 		],
-		"name": "UpdateInitialClaimableAmount",
+		"name": "LogUpdateInitialClaimableAmount",
+		"type": "event"
+	},
+	{
+		"anonymous": False,
+		"inputs": [
+			{
+				"indexed": True,
+				"internalType": "address",
+				"name": "caller",
+				"type": "address"
+			},
+			{
+				"indexed": True,
+				"internalType": "address payable",
+				"name": "prevProtocolTreasury",
+				"type": "address"
+			},
+			{
+				"indexed": True,
+				"internalType": "address payable",
+				"name": "newProtocolTreasury",
+				"type": "address"
+			},
+			{
+				"indexed": False,
+				"internalType": "uint256",
+				"name": "timestamp",
+				"type": "uint256"
+			}
+		],
+		"name": "LogUpdateProtocolTreasury",
 		"type": "event"
 	},
 	{
@@ -330,7 +378,38 @@ kava_evm_reward_escrow_v1_abi = [
 				"type": "uint256"
 			}
 		],
-		"name": "UpdateReward",
+		"name": "LogUpdateReward",
+		"type": "event"
+	},
+	{
+		"anonymous": False,
+		"inputs": [
+			{
+				"indexed": True,
+				"internalType": "address",
+				"name": "caller",
+				"type": "address"
+			},
+			{
+				"indexed": True,
+				"internalType": "address",
+				"name": "prevStreamVault",
+				"type": "address"
+			},
+			{
+				"indexed": True,
+				"internalType": "address",
+				"name": "newStreamVault",
+				"type": "address"
+			},
+			{
+				"indexed": False,
+				"internalType": "uint256",
+				"name": "timestamp",
+				"type": "uint256"
+			}
+		],
+		"name": "LogUpdateStreamVault",
 		"type": "event"
 	},
 	{
@@ -361,12 +440,27 @@ kava_evm_reward_escrow_v1_abi = [
 				"type": "uint256"
 			}
 		],
-		"name": "WithdrawProtocolBalance",
+		"name": "LogWithdrawProtocolBalance",
 		"type": "event"
 	},
 	{
-		"stateMutability": "payable",
-		"type": "fallback"
+		"anonymous": False,
+		"inputs": [
+			{
+				"indexed": True,
+				"internalType": "address",
+				"name": "previousOwner",
+				"type": "address"
+			},
+			{
+				"indexed": True,
+				"internalType": "address",
+				"name": "newOwner",
+				"type": "address"
+			}
+		],
+		"name": "OwnershipTransferred",
+		"type": "event"
 	},
 	{
 		"inputs": [],
@@ -389,7 +483,7 @@ kava_evm_reward_escrow_v1_abi = [
 				"type": "address"
 			}
 		],
-		"name": "approvedRewardSource",
+		"name": "approveRewardSource",
 		"outputs": [],
 		"stateMutability": "nonpayable",
 		"type": "function"
@@ -405,6 +499,19 @@ kava_evm_reward_escrow_v1_abi = [
 			}
 		],
 		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "durationBetweenClaims",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
 		"type": "function"
 	},
 	{
@@ -434,6 +541,38 @@ kava_evm_reward_escrow_v1_abi = [
 				"internalType": "bool",
 				"name": "",
 				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "isPaused",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"name": "nextUserRewardClaimPeriod",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
 			}
 		],
 		"stateMutability": "view",
@@ -482,7 +621,7 @@ kava_evm_reward_escrow_v1_abi = [
 		"name": "protocolTreasury",
 		"outputs": [
 			{
-				"internalType": "address",
+				"internalType": "address payable",
 				"name": "",
 				"type": "address"
 			}
@@ -540,6 +679,19 @@ kava_evm_reward_escrow_v1_abi = [
 		"inputs": [
 			{
 				"internalType": "uint256",
+				"name": "_durationBetweenClaimsInDays",
+				"type": "uint256"
+			}
+		],
+		"name": "setDurationBetweenClaimsInDays",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
 				"name": "_streamPeriodInWeeks",
 				"type": "uint256"
 			}
@@ -558,6 +710,19 @@ kava_evm_reward_escrow_v1_abi = [
 			}
 		],
 		"name": "setRewardToken",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "_streamVault",
+				"type": "address"
+			}
+		],
+		"name": "setStreamVault",
 		"outputs": [],
 		"stateMutability": "nonpayable",
 		"type": "function"
@@ -624,6 +789,19 @@ kava_evm_reward_escrow_v1_abi = [
 	{
 		"inputs": [
 			{
+				"internalType": "address payable",
+				"name": "_newTreasury",
+				"type": "address"
+			}
+		],
+		"name": "updateProtocolTreasury",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
 				"internalType": "address",
 				"name": "",
 				"type": "address"
@@ -646,9 +824,5 @@ kava_evm_reward_escrow_v1_abi = [
 		"outputs": [],
 		"stateMutability": "nonpayable",
 		"type": "function"
-	},
-	{
-		"stateMutability": "payable",
-		"type": "receive"
 	}
 ]

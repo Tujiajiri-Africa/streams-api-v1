@@ -74,10 +74,11 @@ class AjiraPayStreamConsts(object):
     kava_evm_testnet_v2_stream_contract_address = '0x6b344771A793E5Ac67867Fab6523d5A781083EeE'
     kava_evm_testnet_v3_stream_contract_address = '0x9c4C0f52b844B1978A2533B4b735E19248CD512e'
 
-    kava_evm_testnet_v4_stream_contract_address = '0x5FE67215C3788D5fC906A6F16cDffBfdF016A8BD'
-    kava_evm_testnet_protocol_manager_v1_contract_address = '0x6e6D27293b94225A990Fb7942d22BF9fFc5E98F9'
-    kava_evm_testnet_reward_escrow_v1_contract_address = '0x2a7cc74715CF80a35ADD3103905705FB7bBc30D2'
-    kava_evm_testnet_mock_ajp_v4_contract_address = '0xba7daafd76321A7494866E453430E6bF3d27a27F'
+    kava_evm_testnet_v4_stream_contract_address = '0x24ad0d909FEB3d3C3d6A1CE1Ec494f5801690Eb1'
+    kava_evm_testnet_protocol_manager_v1_contract_address = '0xeb6D5e9979C4f90381068A6b360768762DD45F3E'
+    kava_evm_testnet_reward_escrow_v1_contract_address = '0x5a247D3848367fac7bc2D7cCC83dD98c27766D98'
+    kava_evm_testnet_mock_ajp_v4_contract_address = '0x8c9FE2fA91e1Cbe5C1275ddEb2ba769b68d5Cc52'
+    kava_evm_testnet_vesting_v1_contract_address = '0x1356889F864d3Fcf2463246a7B69Fa6d3B7676B8'
 
     ethereum_mainnet_stream_contract_address = ''
     ethereum_goerli_stream_contract_address = ''

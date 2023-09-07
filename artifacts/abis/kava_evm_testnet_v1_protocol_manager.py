@@ -637,7 +637,7 @@ kava_evm_testenet_protocol_manager_abi = [
 				"type": "address"
 			}
 		],
-		"name": "isBlacklistedAsset",
+		"name": "isBlackListedAsset",
 		"outputs": [
 			{
 				"internalType": "bool",

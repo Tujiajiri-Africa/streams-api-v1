@@ -334,8 +334,8 @@ def get_stream_by_id(id):
                 #%streamed = (total streamed/deposited amount* 100)
                 if total_deposit > 0:
                     streamed_percentage = format(float((total_amount_streamed /  total_deposit ) * 100), ".2f")
-                    remaining_percentage = format(float((formarted_remaining_balance / total_deposit) * 100), ".2f") if \
-                        formarted_remaining_balance is not None else 0
+                    remaining_percentage = format(float((remaining_balance / total_deposit) * 100), ".2f") if \
+                        remaining_balance is not None else 0
                 else:
                     streamed_percentage = 0
                     remaining_percentage = 0
