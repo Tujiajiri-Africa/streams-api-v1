@@ -993,3 +993,59 @@ def het_total_user_streams_by_category(user):
             'status_code': 200,
             'data': None
         }) 
+
+
+@app.route('/api/v1/liquidity/<user>/total_liquidity_per_asset', methods=['GET'])
+def get_user_liquidity_portfolio_per_asset(user):
+    chain_id = request.args.get('chain')
+    fee_data = []
+    
+    assets = []
+
+    if chain_id and user:
+        try:
+            stream_contract = load_stream_contract_by_chain(int(chain_id))
+            total_active_assets = stream_contract.functions.totalActiveAssets().call()
+
+            if total_active_assets and total_active_assets > 0:
+                for index in range(0, int(total_active_assets)):
+                    active_asset_addresses = stream_contract.functions.activeAssets(index).call()
+                    assets.append(active_asset_addresses)
+
+                for k in assets:
+                    total_user_liquidity_by_asset = stream_contract.functions.totalDepositByUserPerAsset(user, k).call()
+                    asset_info = get_er20_contract_from_address(chain=int(chain_id), token_address=k)
+                    decimals = asset_info.get('decimals', None)
+                    liquidity_amount_formated = total_user_liquidity_by_asset / (10 ** decimals)
+
+                    fee_data.append({
+                        'user_address': user,
+                        'asset_address': k,
+                        'asset_name': asset_info.get('name', None),
+                        'asset_symbol': asset_info.get('symbol', None),
+                        'total_available_liquidity': format(liquidity_amount_formated, ".3f") if liquidity_amount_formated else 0
+                    })
+
+                return jsonify({
+                    'nessage': 'Success',
+                    'status': True,
+                    'status_code': 200,
+                    'data': fee_data
+                })
+
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            return {
+                'status': False,
+                'status_code': 500,
+                'data': None,
+                'message': 'Error! Something went wrong'
+            }
+    else:
+        return jsonify({
+            'message': 'Success',
+            'status': True,
+            'status_code': 200,
+            'data': None
+        })
