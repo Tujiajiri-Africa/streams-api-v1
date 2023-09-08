@@ -880,39 +880,39 @@ def get_user_fee_portfolio_per_asset(user):
     chain_id = request.args.get('chain')
     fee_data = []
     
-    assets = [
-        AjiraPayStreamConsts.KAVA_EVM_TESTNET_USDT_ADDRESS,
-        AjiraPayStreamConsts.KAVA_EVM_TESTNET_USDC_ADDRESS,
-        AjiraPayStreamConsts.KAVA_EVM_TESTNET_WKAVA_ADDRESS,
-        AjiraPayStreamConsts.KAVA_EVM_TESTNET_AJP_ADDRESS,
-        AjiraPayStreamConsts.KAVA_EVM_TESTNET_TEST_TOKEN_ADDRESS
-    ]
+    assets = []
 
     if chain_id and user:
         try:
             stream_contract = load_stream_contract_by_chain(int(chain_id))
-            for i in range(0, len(assets)):
-                total_fees_by_asset = stream_contract.functions.totalFeesByUserPerAsset(user, assets[i]).call()
-                asset_info = get_er20_contract_from_address(chain=int(chain_id), token_address=assets[i])
-                
-                decimals = asset_info.get('decimals', None)
+            total_active_assets = stream_contract.functions.totalActiveAssets().call()
 
-                fee_amount_formated = total_fees_by_asset / (10 ** decimals)
+            if total_active_assets and total_active_assets > 0:
+                for index in range(0, int(total_active_assets)):
+                    active_asset_addresses = stream_contract.functions.activeAssets(index).call()
+                    assets.append(active_asset_addresses)
 
-                fee_data.append({
-                    'user_address': user,
-                    'asset_address': assets[i],
-                    'asset_name': asset_info.get('name', None),
-                    'asset_symbol': asset_info.get('symbol', None),
-                    'total_fees': format(fee_amount_formated, ".3f") if fee_amount_formated else 0
+                for k in assets:
+                    total_fees_by_asset = stream_contract.functions.totalFeesByUserPerAsset(user, k).call()
+                    asset_info = get_er20_contract_from_address(chain=int(chain_id), token_address=k)
+                    decimals = asset_info.get('decimals', None)
+                    fee_amount_formated = total_fees_by_asset / (10 ** decimals)
+
+                    fee_data.append({
+                        'user_address': user,
+                        'asset_address': k,
+                        'asset_name': asset_info.get('name', None),
+                        'asset_symbol': asset_info.get('symbol', None),
+                        'total_fees': format(fee_amount_formated, ".3f") if fee_amount_formated else 0
+                    })
+
+                return jsonify({
+                    'nessage': 'Success',
+                    'status': True,
+                    'status_code': 200,
+                    'data': fee_data
                 })
 
-            return jsonify({
-                'nessage': 'Success',
-                'status': True,
-                'status_code': 200,
-                'data': fee_data
-            })
         except:
             traceback.print_exc()
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
