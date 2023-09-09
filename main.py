@@ -1,4 +1,4 @@
-from flask import Flask, request, json, jsonify
+from flask import Flask, request, json, jsonify, make_response, render_template, session
 from flask_cors import CORS, cross_origin
 from services.web3_service import Web3Service
 from utils.consts import AjiraPayStreamConsts
@@ -10,9 +10,14 @@ import os
 import pymysql.cursors
 from services.db_service import DbService
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
+from functools import wraps
+import jwt
+from jwt.exceptions import ExpiredSignatureError
 
 app = Flask(__name__)
+
+app.config['SECRET_KEY'] = os.environ.get('APP_SECRET_KEY')
 
 logger_service = LoggerService()
 db_service = DbService()
@@ -21,11 +26,23 @@ web3_service = Web3Service()
 headers = [
     'Access-Control-Allow-Headers',
     'Content-Type',
-    'Access-Control-Allow-Headers'
+    'Authorization',
+    'Authentication',
+    'Accept',
+    'Access-Control-Allow-Credentials'
 ]
 
-CORS(app, allow_headers=headers, supports_credentials = False, resources={r"/api/*": {"origins": "*"}}) 
+origins=[
+        'https://stream.ajirapay.finance', 
+        'http://localhost:3000'
+    ]
 
+CORS(app, 
+     allow_headers=headers, 
+     supports_credentials = True, 
+     resources={r"/api/*": {"origins": origins }}
+) 
+    
 stream_types = {
     'outgoing': 'Outgoing',
     'incoming': 'Incoming'
@@ -39,6 +56,81 @@ stream_statuses = {
 }
 
 ZERO_ADDRESS = "0x0000000000000000000000000000000000000000"
+
+@app.errorhandler(403)
+def forbidden(e):
+    return jsonify({
+        "message": "Forbidden",
+        "error": str(e),
+        "data": None
+    }), 403
+
+@app.errorhandler(404)
+def forbidden(e):
+    return jsonify({
+        "message": "Endpoint Not Found",
+        "error": str(e),
+        "data": None
+    }), 404
+        
+def only_when_authenticated(func):
+    @wraps(func)
+    def auth_required(*args, **kwargs):
+        token = None
+        if "Authorization" in request.headers:
+            token = request.headers["Authorization"].split(" ")[1]
+        if not token:
+            return {
+                "message": "Authentication Token is missing!",
+                "data": None,
+                "error": "Unauthorized"
+            }, 401
+        try:
+            jwt.decode(str(token), app.config['SECRET_KEY'], algorithms=['HS256', ])
+        except ExpiredSignatureError as error:
+            print(f'Unable to decode the token, error: {error}')
+            return jsonify({
+                'message': f'Unable to decode the token, error: {error}'
+            }), 403
+        except :
+            return jsonify({
+                'message': 'Invalid api_key'
+        }), 403
+
+        return func(*args, **kwargs)
+    return auth_required
+
+@app.route('/get_verified', methods=['GET'])
+def get_verified():
+    if not session.get('auth_success_1'):
+        return render_template('login.html')
+    else:
+        return jsonify({'message': 'Authenticated'})
+    
+@app.route('/login', methods=['POST'])
+def login():
+    if request.form['username'] and request.form['password'] == '12345':
+        session['auth_success_1'] = True
+        try:
+            payload = {
+                'sub': '4242',
+                'user': request.form['username'],
+                'exp': datetime.utcnow() + timedelta(days=365000, seconds=86400)
+            }
+
+            api_key = jwt.encode(payload,app.config['SECRET_KEY'])
+
+            return jsonify({'api_key': api_key})
+        
+        except Exception as e:
+            return jsonify({'message': 'could not establish api key'})
+    else:
+        make_response('Unable to verify', 403, {'WWW-Authenticate'})
+
+@app.route('/auth', methods=['POST'])
+@only_when_authenticated
+def test_auth():
+    return jsonify({'test auth success'})
 
 def get_er20_contract_from_address(chain, token_address):
     return web3_service.get_token_info(
@@ -156,6 +248,7 @@ def home():
 
 #{{BASE_URL/api/streams?user=<address>&chain_id=<chain_id>}}
 @app.route('/api/v1/streams', methods=['GET'])
+@only_when_authenticated
 def get_user_stream_data():
     chain = request.args.get('chain')
     user = request.args.get('user')
@@ -260,6 +353,7 @@ def get_user_stream_data():
 #Get stream info by stream id
 #{{BASE_URI}}/api/stream/id/details?user=address
 @app.route('/api/v1/stream/<int:id>/details', methods=['GET'])
+@only_when_authenticated
 def get_stream_by_id(id):
     try:
         chain_id = request.args.get('chain')
@@ -413,6 +507,7 @@ def get_stream_by_id(id):
 
 #{{BASE_URI}}/api/v1/stream/100/balances?user=0x
 @app.route('/api/v1/stream/<int:id>/balances')
+@only_when_authenticated
 def fetch_user_balances_by_stream(id):
     chain_id = request.args.get('chain')
     user = request.args.get('user')
@@ -466,6 +561,7 @@ def fetch_user_balances_by_stream(id):
 
 #{{BASE_URI}}/api/v1/stream/100/asset?chain=<chain_id>
 @app.route('/api/v1/stream/<int:id>/asset')
+@only_when_authenticated
 def fetch_stream_asset_info(id):
     chain_id = request.args.get('chain')
     user = request.args.get('user')
@@ -501,6 +597,7 @@ def fetch_stream_asset_info(id):
         }
 
 @app.route('/api/v1/stream/<int:id>/remaining_balance', methods=['GET'])
+@only_when_authenticated
 def get_stream_remaining_balance(id):
     try:
         chain_id = request.args.get('chain')
@@ -531,6 +628,7 @@ def get_stream_remaining_balance(id):
     }
 
 @app.route('/api/v1/stream/<int:id>/sender_balance', methods=['GET'])
+@only_when_authenticated
 def get_stream_sender_balance(id):
     try:
         chain_id = request.args.get('chain')
@@ -561,6 +659,7 @@ def get_stream_sender_balance(id):
     }
 
 @app.route('/api/v1/stream/<int:id>/recipient_balance', methods=['GET'])
+@only_when_authenticated
 def get_stream_recipient_balance(id):
     try:
         chain_id = request.args.get('chain')
@@ -591,6 +690,7 @@ def get_stream_recipient_balance(id):
     }
 
 @app.route('/api/v1/stream/<int:id>/total_streamed', methods=['GET'])
+@only_when_authenticated
 def get_total_streamed(id):
     try:
         chain_id = request.args.get('chain')
@@ -621,6 +721,7 @@ def get_total_streamed(id):
     }
 
 @app.route('/api/v1/stream/<int:id>/total_deposit', methods=['GET'])
+@only_when_authenticated
 def get_total_deposit(id):
     try:
         chain_id = request.args.get('chain')
@@ -651,6 +752,7 @@ def get_total_deposit(id):
         }
 
 @app.route('/api/v1/stream/<int:id>/streamed_percentage', methods=['GET'])
+@only_when_authenticated
 def get_streamed_percentage(id):
     try:
         chain_id = request.args.get('chain')
@@ -703,6 +805,7 @@ def get_streamed_percentage(id):
         }
 
 @app.route('/api/v1/stream/<int:id>/withdrawn_amount', methods=['GET'])
+@only_when_authenticated
 def get_withdrawn_amount(id):
     chain_id = request.args.get('chain')
     if chain_id:
@@ -737,6 +840,7 @@ def get_withdrawn_amount(id):
     })
 
 @app.route('/api/v1/stream/<int:id>/protocol_fees', methods=['GET'])
+@only_when_authenticated
 def get_protocol_fees_per_stream(id):
     chain_id = request.args.get('chain')
     if chain_id:
@@ -771,6 +875,7 @@ def get_protocol_fees_per_stream(id):
         })    
     
 @app.route('/api/v1/asset/total_liquidity', methods=['GET'])
+@only_when_authenticated
 def get_total_liquidity_per_asset():
     chain_id = request.args.get('chain')
     asset_address = request.args.get('asset')
@@ -806,6 +911,7 @@ def get_total_liquidity_per_asset():
         })
 
 @app.route('/api/v1/asset/total_fees', methods=['GET'])
+@only_when_authenticated
 def get_protocol_fees_per_asset():
     chain_id = request.args.get('chain')
     asset_address = request.args.get('asset')
@@ -841,6 +947,7 @@ def get_protocol_fees_per_asset():
         })      
 
 @app.route('/api/v1/stream/<int:id>/rate_per_second', methods=['GET'])
+@only_when_authenticated
 def get_stream_rate_per_second(id):
     chain_id = request.args.get('chain')
 
@@ -876,6 +983,7 @@ def get_stream_rate_per_second(id):
         }) 
     
 @app.route('/api/v1/fees/<user>/total_fees_per_asset', methods=['GET'])
+@only_when_authenticated
 def get_user_fee_portfolio_per_asset(user):
     chain_id = request.args.get('chain')
     fee_data = []
@@ -931,6 +1039,7 @@ def get_user_fee_portfolio_per_asset(user):
         }) 
 
 @app.route('/api/v1/streams/<user>/total_streams_by_category', methods=['GET'])
+@only_when_authenticated
 def het_total_user_streams_by_category(user):
     chain_id = request.args.get('chain')
     data = []
@@ -996,6 +1105,7 @@ def het_total_user_streams_by_category(user):
 
 
 @app.route('/api/v1/liquidity/<user>/total_liquidity_per_asset', methods=['GET'])
+@only_when_authenticated
 def get_user_liquidity_portfolio_per_asset(user):
     chain_id = request.args.get('chain')
     fee_data = []

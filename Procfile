@@ -1,1 +1,1 @@
-web: gunicorn wsgi:app --timeout 300
+web: gunicorn wsgi:app --timeout 600
