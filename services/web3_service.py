@@ -10,6 +10,8 @@ from artifacts.abis.kava_evm_testnet_stream_v2 import kava_evm_tetsnet_stream_v2
 from artifacts.abis.kava_evm_stream_testnet_abi_v3 import kava_evm_testnet_v3_stream_abi
 from artifacts.abis.kava_evm_testnet_stream_v4 import kava_evm_testnet_stream_v4_abi
 
+from artifacts.abis.kava_evm_testnet_stream_vault_v5_abi import kava_evm_testnet_stream_vault_v5_abi
+
 from artifacts.abis.arbitrum_one_stream_mainnet import arbitrum_one_mainnet_stream_abi
 from artifacts.abis.arbitrim_one_stream_testnet import arbitrum_one_testnet_stream_abi
 
@@ -144,8 +146,10 @@ class Web3Service(object):
                         #address=AjiraPayStreamConsts.kava_evm_testnet_v3_stream_contract_address,
                         #abi=kava_evm_testnet_v3_stream_abi
 
-                        address=AjiraPayStreamConsts.kava_evm_testnet_v4_stream_contract_address,
-                        abi=kava_evm_testnet_stream_v4_abi
+                        #address=AjiraPayStreamConsts.kava_evm_testnet_v4_stream_contract_address,
+                        #abi=kava_evm_testnet_stream_v4_abi
+                        address = AjiraPayStreamConsts.kava_evm_testnet_stream_vault_v5,
+                        abi = kava_evm_testnet_stream_vault_v5_abi
                     )
                 elif chain == chains['ethereum_mainnet']:
                     active_stream_contract = web3_service.eth.contract(

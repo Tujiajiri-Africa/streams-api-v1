@@ -40,7 +40,8 @@ origins=[
 CORS(app, 
      allow_headers=headers, 
      supports_credentials = True, 
-     resources={r"/api/*": {"origins": origins }}
+     origins=origins
+     #resources={r"/api/*": {"origins": origins }}
 ) 
     
 stream_types = {
