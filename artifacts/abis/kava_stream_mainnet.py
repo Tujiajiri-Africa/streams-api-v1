@@ -1,1 +1,0 @@
-kava_mainnet_stream_abi = []

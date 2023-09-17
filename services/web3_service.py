@@ -3,7 +3,7 @@ from web3 import Web3
 from utils.consts import AjiraPayStreamConsts
 
 from artifacts.abis.kava_stream_testnet import kava_testnet_stream_abi
-from artifacts.abis.kava_stream_mainnet import kava_mainnet_stream_abi
+from artifacts.abis.kava_evm_stream_mainnet_v1_abi import kava_evm_mainnet_stream_vault_v1_abi
 from artifacts.abis.kava_stream_testnet_v2 import kava_testnet_v2_stream_abi
 from artifacts.abis.kava_evm_testnet_stream import kava_evm_testnet_stream_v1_contract_abi
 from artifacts.abis.kava_evm_testnet_stream_v2 import kava_evm_tetsnet_stream_v2_abi
@@ -72,7 +72,7 @@ class Web3Service(object):
     def get_rpc_by_chain(chain):
         try:
             if chain == chains['kava_evm_mainnet']:
-                return AjiraPayStreamConsts.kava_evm_mainnet_rpc
+                return AjiraPayStreamConsts.kava_evm_mainnet_websocket_rpc#kava_evm_mainnet_rpc
             elif chain == chains['kava_evm_testnet']:
                 return AjiraPayStreamConsts.kava_evm_tesnet_archive_websocket_archive
             elif chain == chains['ethereum_mainnet']:
@@ -129,8 +129,8 @@ class Web3Service(object):
             if web3_service is not None:
                 if chain == chains['kava_evm_mainnet']:
                     active_stream_contract = web3_service.eth.contract(
-                        address = AjiraPayStreamConsts.kava_evm_mainnet_stream_contract_address,
-                        abi=kava_mainnet_stream_abi
+                        address=AjiraPayStreamConsts.kava_evm_mainnet_stream_vault_v1_contract_address,
+                        abi=kava_evm_mainnet_stream_vault_v1_abi
                     )
                 elif chain == chains['kava_evm_testnet']:
                     active_stream_contract = web3_service.eth.contract(
