@@ -100,7 +100,7 @@ class Web3Service(object):
             elif chain == chains['celo_testnet']:
                 return AjiraPayStreamConsts.CELO_TESTNET_RPC
             elif chain == chains['polygon_mainnet']:
-                return AjiraPayStreamConsts.POLYGON_MAINNET_RPC
+                return AjiraPayStreamConsts.POLYGON_MAINNET_HTTP_RPC
             elif chain == chains['polygon_mumbai']:
                 return AjiraPayStreamConsts.POLYGIN_MUMBAI_RPC
             else:
@@ -115,7 +115,7 @@ class Web3Service(object):
         try:
             if rpc is not None:
                 if chain == chains['polygon_mainnet']:
-                    return Web3(Web3.HTTPProvider(AjiraPayStreamConsts.POLYGON_MAINNET_HTTP_RPC))
+                    return Web3(Web3.HTTPProvider(rpc))
                 return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=600))
                 #return Web3(Web3.HTTPProvider(AjiraPayStreamConsts.kava_onfinanility_http_dev_rpc))
         except:
