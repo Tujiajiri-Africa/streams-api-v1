@@ -114,7 +114,9 @@ class Web3Service(object):
         rpc = Web3Service.get_rpc_by_chain(chain=chain)
         try:
             if rpc is not None:
-                return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=300))
+                if chain == chains['polygon_mainnet']:
+                    return Web3(Web3.HTTPProvider(AjiraPayStreamConsts.POLYGON_MAINNET_HTTP_RPC))
+                return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=600))
                 #return Web3(Web3.HTTPProvider(AjiraPayStreamConsts.kava_onfinanility_http_dev_rpc))
         except:
             traceback.print_exc()
@@ -168,7 +170,7 @@ class Web3Service(object):
                     )
                 elif chain == chains['polygon_mumbai']:
                     active_stream_contract = web3_service.eth.contract(
-                        address=AjiraPayStreamConsts.polygon_mumbai_stream_contract_address,
+                        address=AjiraPayStreamConsts.polygon_mainnet_stream_contract_address,
                         abi=polygon_mumbai_stream_abi
                     )
                 elif chain == chains['avalanche_mainnet']:

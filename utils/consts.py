@@ -46,6 +46,8 @@ class AjiraPayStreamConsts(object):
     ARBITRUM_GOERLI_RPC = os.environ.get('ARBITRUM_GOERLI_RPC')
 
     CELO_MAINNET_RPC = os.environ.get('CELO_MAINNET_WEBSOCKET_RPC')
+    CELO_HTTP_PROVIDER = os.environ.get('CELO_HTTP_PROVIDER')
+
     CELO_TESTNET_RPC = os.environ.get('CELO_TESTNET_RPC')
 
     AVALANCHE_MAINNET_RPC = os.environ.get('AVALANCHE_MAINNET_RPC')
@@ -58,6 +60,8 @@ class AjiraPayStreamConsts(object):
     BSC_TESTNET_RPC = os.environ.get('BSC_TESTNET_RPC')
 
     POLYGON_MAINNET_RPC = os.environ.get('POLYGON_MAINNET_RPC')
+    POLYGON_MAINNET_HTTP_RPC = os.environ.get('POLYGON_MAINNET_HTTP_RPC')
+    
     POLYGIN_MUMBAI_RPC = os.environ.get('POLYGIN_MUMBAI_RPC')
 
     KAVA_EVM_TESTNET_BSC_ADDRESS = ''
@@ -92,7 +96,7 @@ class AjiraPayStreamConsts(object):
     arbitrum_one_mainnet_stream_contract_address = ''
     arbitrum_one_goerli_stream_contract_address = ''
 
-    polygon_mainnet_stream_contract_address = ''
+    polygon_mainnet_stream_contract_address = '0x015E0622F4311eA67dEcB5b433EFd611EF7600c2'
     polygon_mumbai_stream_contract_address = ''
 
     optimism_mainnet_stream_contract_address = ''
