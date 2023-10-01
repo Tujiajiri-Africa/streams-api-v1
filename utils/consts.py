@@ -45,7 +45,7 @@ class AjiraPayStreamConsts(object):
     ARBITRUM_MAINNET_RPC = os.environ.get('ARBITRUM_MAINNET_RPC')
     ARBITRUM_GOERLI_RPC = os.environ.get('ARBITRUM_GOERLI_RPC')
 
-    CELO_MAINNET_RPC = os.environ.get('CELO_MAINNET_RPC')
+    CELO_MAINNET_RPC = os.environ.get('CELO_MAINNET_WEBSOCKET_RPC')
     CELO_TESTNET_RPC = os.environ.get('CELO_TESTNET_RPC')
 
     AVALANCHE_MAINNET_RPC = os.environ.get('AVALANCHE_MAINNET_RPC')
@@ -79,6 +79,8 @@ class AjiraPayStreamConsts(object):
     kava_evm_testnet_reward_escrow_v1_contract_address = '0xa861E61d915c574E3b5F0472D2bf8129D087862c'
     kava_evm_testnet_mock_ajp_v4_contract_address = '0x8c9FE2fA91e1Cbe5C1275ddEb2ba769b68d5Cc52'
     kava_evm_testnet_vesting_v1_contract_address = '0x1356889F864d3Fcf2463246a7B69Fa6d3B7676B8'
+
+    celo_stream_vault_address_mainnet_v1 = "0xE19Dab2511C59341b37656F235F2A722953DcA09"
 
     kava_evm_testnet_stream_vault_v5 = '0xef1C83f2937c5a7111030206dF7FFf616706d7C0'
 

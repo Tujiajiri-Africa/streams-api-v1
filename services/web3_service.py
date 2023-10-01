@@ -21,7 +21,7 @@ from artifacts.abis.avalanche_stream_testnet import avalanche_testnet_stream_abi
 from artifacts.abis.bsc_stream_mainnet import bsc_mainnet_stream_abi
 from artifacts.abis.bsc_stream_testnet import bsc_testnet_stream_abi
 
-from artifacts.abis.celo_stream_mainnet import celo_mainnet_stream_abi
+from artifacts.abis.celo_mainnet_v1_stream_vault import celo_stream_vault_v1_mainnet_abi
 from artifacts.abis.celo_stream_testnet import celo_testnet_stream_abi
 
 from artifacts.abis.ethereum_stream_mainnet import ethereum_mainnet_stream_abi
@@ -193,8 +193,8 @@ class Web3Service(object):
                     )
                 elif chain == chains['celo_mainnet']:
                     active_stream_contract = web3_service.eth.contract(
-                        address=AjiraPayStreamConsts.celo_mainnet_stream_contract_address,
-                        abi=celo_mainnet_stream_abi
+                        address=AjiraPayStreamConsts.celo_stream_vault_address_mainnet_v1,
+                        abi=celo_stream_vault_v1_mainnet_abi
                     )
                 elif chain == chains['celo_testnet']:
                     active_stream_contract = web3_service.eth.contract(
