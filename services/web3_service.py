@@ -33,6 +33,9 @@ from artifacts.abis.optimism_stream_goerli import optimism_goerli_stream_abi
 from artifacts.abis.polygon_stream_mainnet import polygon_mainnet_stream_abi
 from artifacts.abis.polygon_stream_mumbai import polygon_mumbai_stream_abi
 
+#Linea
+from artifacts.abis.linea_testnet_v1_stream_vault import linea_testnet_v1_stream_vault_abi
+
 from artifacts.abis.erc20_abi import erc20_contract_abi
 
 import traceback
@@ -63,7 +66,10 @@ chains = {
     'celo_testnet': AjiraPayStreamConsts.CELO_TESTNET_CHAIN_ID,
 
     'bsc_mainnet': AjiraPayStreamConsts.BSC_MAINNET_CHAIN_ID,
-    'bsc_testnet': AjiraPayStreamConsts.BSC_TESTNET_CHAIN_ID
+    'bsc_testnet': AjiraPayStreamConsts.BSC_TESTNET_CHAIN_ID,
+
+    'linea_mainnet': AjiraPayStreamConsts.LINEA_MAINNET_CHAIN_ID,
+    'linea_testnet': AjiraPayStreamConsts.LINEA_TESTNET_CHAIN_ID
 }
 
 @singleton
@@ -103,6 +109,10 @@ class Web3Service(object):
                 return AjiraPayStreamConsts.POLYGON_MAINNET_HTTP_RPC
             elif chain == chains['polygon_mumbai']:
                 return AjiraPayStreamConsts.POLYGIN_MUMBAI_RPC
+            elif chain == chains['linea_testnet']:
+                return AjiraPayStreamConsts.LINEA_TESTNET_HTTP_RPC
+            elif chain == chains['linea_mainnet']:
+                return AjiraPayStreamConsts.LINEA_MAINNET_HTTP_RPC
             else:
                 return None
         except:
@@ -114,7 +124,7 @@ class Web3Service(object):
         rpc = Web3Service.get_rpc_by_chain(chain=chain)
         try:
             if rpc is not None:
-                if chain == chains['polygon_mainnet']:
+                if chain == chains['polygon_mainnet'] or chain == chains['linea_testnet']:
                     return Web3(Web3.HTTPProvider(rpc))
                 return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=600))
                 #return Web3(Web3.HTTPProvider(AjiraPayStreamConsts.kava_onfinanility_http_dev_rpc))
@@ -222,6 +232,11 @@ class Web3Service(object):
                     active_stream_contract = web3_service.eth.contract(
                         address=AjiraPayStreamConsts.arbitrum_one_mainnet_stream_contract_address,
                         abi=arbitrum_one_testnet_stream_abi
+                    )
+                elif chain == chains['linea_testnet']:
+                     active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.LINEA_TESTNET_V1_STREAM_VAULT_ADDRESS,
+                        abi=linea_testnet_v1_stream_vault_abi
                     )
                 else:
                     active_stream_contract = None
