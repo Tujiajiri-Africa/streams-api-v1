@@ -78,9 +78,9 @@ class Web3Service(object):
     def get_rpc_by_chain(chain):
         try:
             if chain == chains['kava_evm_mainnet']:
-                #return AjiraPayStreamConsts.KAVA_MAINNET_NODIES_RPC
+                return AjiraPayStreamConsts.KAVA_MAINNET_NODIES_RPC
                 #return AjiraPayStreamConsts.KAVA_MAINNET_ANKR_KAVA_EVM_RPC
-                return AjiraPayStreamConsts.kava_evm_mainnet_websocket_rpc#kava_evm_mainnet_rpc
+                #return AjiraPayStreamConsts.kava_evm_mainnet_websocket_rpc#kava_evm_mainnet_rpc
             elif chain == chains['kava_evm_testnet']:
                 return AjiraPayStreamConsts.kava_evm_tesnet_archive_websocket_archive
             elif chain == chains['ethereum_mainnet']:
@@ -126,7 +126,7 @@ class Web3Service(object):
         rpc = Web3Service.get_rpc_by_chain(chain=chain)
         try:
             if rpc is not None:
-                if chain == chains['polygon_mainnet'] or chain == chains['linea_testnet']:
+                if chain == chains['polygon_mainnet'] or chain == chains['linea_testnet'] or chain == chains['kava_evm_mainnet']:
                     return Web3(Web3.HTTPProvider(rpc))
                 return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=600))
                 #return Web3(Web3.HTTPProvider(AjiraPayStreamConsts.kava_onfinanility_http_dev_rpc))
