@@ -11,7 +11,9 @@ class AjiraPayStreamConsts(object):
     kava_evm_testnet_websocket_rpc = ''
     kava_evm_mainnet_websocket_rpc = 'wss://wevm.kava.io'
 
-    KAVA_MAINNET_NODIES_RPC = os.environ.get('KAVA_MAINNET_NODIES_RPC')
+    KAVA_MAINNET_NODIES_RPC = os.environ.get('KAVA_MAINNET_NODIES_RPC') #('KAVA_MAINNET_NODIES_RPC')
+    KAVA_MAINNET_ANKR_KAVA_EVM_RPC = os.environ.get('ANKR_KAVA_EVM_RPC')
+
     kava_onfinanility_http_dev_rpc = os.environ.get('KAVA_HTTP_DEV_ONFINALITY_RPC')
 
     KAVA_EVM_TESNET_CHAIN_ID = 2221
