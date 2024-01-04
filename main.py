@@ -29,7 +29,8 @@ headers = [
     'Authorization',
     'Authentication',
     'Accept',
-    'Access-Control-Allow-Credentials'
+    'Access-Control-Allow-Credentials',
+    'Access-Control-Allow-Origin'
 ]
 
 origins=[

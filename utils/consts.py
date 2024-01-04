@@ -13,6 +13,7 @@ class AjiraPayStreamConsts(object):
 
     KAVA_MAINNET_NODIES_RPC = os.environ.get('KAVA_MAINNET_NODIES_RPC') #('KAVA_MAINNET_NODIES_RPC')
     KAVA_MAINNET_ANKR_KAVA_EVM_RPC = os.environ.get('ANKR_KAVA_EVM_RPC')
+    KAVA_EVM_MAINNET_CHAINLIST_PUBLIC_RPC = "https://kava-evm.publicnode.com"
 
     kava_onfinanility_http_dev_rpc = os.environ.get('KAVA_HTTP_DEV_ONFINALITY_RPC')
 

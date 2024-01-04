@@ -78,7 +78,8 @@ class Web3Service(object):
     def get_rpc_by_chain(chain):
         try:
             if chain == chains['kava_evm_mainnet']:
-                return AjiraPayStreamConsts.KAVA_MAINNET_NODIES_RPC
+                #return AjiraPayStreamConsts.KAVA_MAINNET_NODIES_RPC
+                return AjiraPayStreamConsts.KAVA_EVM_MAINNET_CHAINLIST_PUBLIC_RPC
                 #return AjiraPayStreamConsts.KAVA_MAINNET_ANKR_KAVA_EVM_RPC
                 #return AjiraPayStreamConsts.kava_evm_mainnet_websocket_rpc#kava_evm_mainnet_rpc
             elif chain == chains['kava_evm_testnet']:
