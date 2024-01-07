@@ -66,7 +66,7 @@ class AjiraPayStreamConsts(object):
     BSC_MAINNET_RPC = os.environ.get('BSC_MAINNET_RPC')
     BSC_TESTNET_RPC = os.environ.get('BSC_TESTNET_RPC')
 
-    POLYGON_MAINNET_RPC = os.environ.get('POLYGON_MAINNET_RPC')
+    POLYGON_MAINNET_WS_RPC = os.environ.get('POLYGON_MAINNET_WS_RPC')
     POLYGON_MAINNET_HTTP_RPC = os.environ.get('POLYGON_MAINNET_HTTP_RPC')
     
     POLYGIN_MUMBAI_RPC = os.environ.get('POLYGIN_MUMBAI_RPC')
@@ -86,6 +86,8 @@ class AjiraPayStreamConsts(object):
 
     #Linea Blockchain
     LINEA_TESTNET_V1_STREAM_VAULT_ADDRESS = "0xE6B06E3cBfDFe6AAc5e18C2eE1bFF53dFD276B39"
+    LINEA_MAINNET_STREAM_VAULT_ADDRESS = "0x8749DD80580EAEd2fE38e3729030a6b1519591f7"
+
 
     kava_evm_testnet_stream_contract_address = '0xE1Ac6Ed23d398D0DFc5263De260Ec7946a652c6E'
     kava_evm_testnet_stream_contract_address_v2 = '0xDe6D37703cd63e398d19a35E20a527aa3Be52252'
@@ -114,6 +116,8 @@ class AjiraPayStreamConsts(object):
 
     polygon_mainnet_stream_contract_address = '0x015E0622F4311eA67dEcB5b433EFd611EF7600c2'
     polygon_mumbai_stream_contract_address = ''
+
+    polygon_pos_mainnet_reward_escrow_v2 = "0xbBDE2490f18D7662cc5D4d868cbBFca5B060C816"
 
     optimism_mainnet_stream_contract_address = ''
     optimism_goerli_stream_contract_address = ''

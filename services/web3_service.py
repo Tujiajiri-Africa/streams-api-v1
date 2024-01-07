@@ -35,6 +35,7 @@ from artifacts.abis.polygon_stream_mumbai import polygon_mumbai_stream_abi
 
 #Linea
 from artifacts.abis.linea_testnet_v1_stream_vault import linea_testnet_v1_stream_vault_abi
+from artifacts.abis.linea_mainnet_v1_stream_vault import linea_mainnet_v1_stream_vault_abi
 
 from artifacts.abis.erc20_abi import erc20_contract_abi
 
@@ -109,13 +110,13 @@ class Web3Service(object):
             elif chain == chains['celo_testnet']:
                 return AjiraPayStreamConsts.CELO_TESTNET_RPC
             elif chain == chains['polygon_mainnet']:
-                return AjiraPayStreamConsts.POLYGON_MAINNET_HTTP_RPC
+                return AjiraPayStreamConsts.POLYGON_MAINNET_WS_RPC
             elif chain == chains['polygon_mumbai']:
                 return AjiraPayStreamConsts.POLYGIN_MUMBAI_RPC
             elif chain == chains['linea_testnet']:
                 return AjiraPayStreamConsts.LINEA_TESTNET_HTTP_RPC
             elif chain == chains['linea_mainnet']:
-                return AjiraPayStreamConsts.LINEA_MAINNET_HTTP_RPC
+                return AjiraPayStreamConsts.LINEA_MAINNET_WS_RPC
             else:
                 return None
         except:
@@ -127,9 +128,12 @@ class Web3Service(object):
         rpc = Web3Service.get_rpc_by_chain(chain=chain)
         try:
             if rpc is not None:
-                if chain == chains['polygon_mainnet'] or chain == chains['linea_testnet'] or chain == chains['kava_evm_mainnet']:
-                    return Web3(Web3.HTTPProvider(rpc))
-                return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=600))
+                if chain == chains['polygon_mainnet'] or chain == chains['linea_mainnet']:
+                    return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=600))
+                return Web3(Web3.HTTPProvider(rpc))
+                # if chain == chains['polygon_mainnet'] or chain == chains['linea_testnet'] or chain == chains['kava_evm_mainnet']:
+                #     return Web3(Web3.HTTPProvider(rpc))
+                # return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=600))
                 #return Web3(Web3.HTTPProvider(AjiraPayStreamConsts.kava_onfinanility_http_dev_rpc))
         except:
             traceback.print_exc()
@@ -240,6 +244,11 @@ class Web3Service(object):
                      active_stream_contract = web3_service.eth.contract(
                         address=AjiraPayStreamConsts.LINEA_TESTNET_V1_STREAM_VAULT_ADDRESS,
                         abi=linea_testnet_v1_stream_vault_abi
+                    )
+                elif chain == chains['linea_mainnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.LINEA_MAINNET_STREAM_VAULT_ADDRESS,
+                        abi=linea_mainnet_v1_stream_vault_abi
                     )
                 else:
                     active_stream_contract = None
