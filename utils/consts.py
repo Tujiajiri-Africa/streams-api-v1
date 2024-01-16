@@ -102,6 +102,9 @@ class AjiraPayStreamConsts(object):
     kava_evm_testnet_mock_ajp_v4_contract_address = '0x8c9FE2fA91e1Cbe5C1275ddEb2ba769b68d5Cc52'
     kava_evm_testnet_vesting_v1_contract_address = '0x1356889F864d3Fcf2463246a7B69Fa6d3B7676B8'
 
+    KAVA_EVM_TESTNET_TOKEN_LOCKUP_V3_ADDRESS = "0x1F23674578026E80D22b4886a149AaEd1c298e26"
+    KAVA_EVM_TESTNET_TOKEN_LCOKUP_V4_ADDRESS = "0xC07495E74d6C68068ABc5424030cDc09ca1225D7"
+
     celo_stream_vault_address_mainnet_v1 = "0xE19Dab2511C59341b37656F235F2A722953DcA09"
 
     kava_evm_testnet_stream_vault_v5 = '0xef1C83f2937c5a7111030206dF7FFf616706d7C0'

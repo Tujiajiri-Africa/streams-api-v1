@@ -9,8 +9,8 @@ from artifacts.abis.kava_evm_testnet_stream import kava_evm_testnet_stream_v1_co
 from artifacts.abis.kava_evm_testnet_stream_v2 import kava_evm_tetsnet_stream_v2_abi
 from artifacts.abis.kava_evm_stream_testnet_abi_v3 import kava_evm_testnet_v3_stream_abi
 from artifacts.abis.kava_evm_testnet_stream_v4 import kava_evm_testnet_stream_v4_abi
-
 from artifacts.abis.kava_evm_testnet_stream_vault_v5_abi import kava_evm_testnet_stream_vault_v5_abi
+from artifacts.abis.kava_evm_testnet_token_lockup_v4 import kava_evm_testnet_token_lockup_v4_abi
 
 from artifacts.abis.arbitrum_one_stream_mainnet import arbitrum_one_mainnet_stream_abi
 from artifacts.abis.arbitrim_one_stream_testnet import arbitrum_one_testnet_stream_abi
@@ -84,7 +84,7 @@ class Web3Service(object):
                 #return AjiraPayStreamConsts.KAVA_MAINNET_ANKR_KAVA_EVM_RPC
                 #return AjiraPayStreamConsts.kava_evm_mainnet_websocket_rpc#kava_evm_mainnet_rpc
             elif chain == chains['kava_evm_testnet']:
-                return AjiraPayStreamConsts.kava_evm_tesnet_archive_websocket_archive
+                return AjiraPayStreamConsts.kava_evm_testnet_rpc #kava_evm_tesnet_archive_websocket_archive
             elif chain == chains['ethereum_mainnet']:
                 return AjiraPayStreamConsts.ETHEREUM_MAINNET_RPC
             elif chain == chains['ethereum_goerli']:
@@ -253,6 +253,25 @@ class Web3Service(object):
                 else:
                     active_stream_contract = None
                 return active_stream_contract
+            else:
+                return None
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+
+    @staticmethod
+    def get_token_lockup_contract_by_chain(chain):
+        try:
+            web3_service = Web3Service.get_web3_service_by_chain(chain=chain)
+            if web3_service is not None:
+                if chain == chains['kava_evm_testnet']:
+                    active_token_lockup_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.KAVA_EVM_TESTNET_TOKEN_LCOKUP_V4_ADDRESS,
+                        abi=kava_evm_testnet_token_lockup_v4_abi
+                    )
+                else:
+                    active_token_lockup_contract = None
+                return active_token_lockup_contract
             else:
                 return None
         except:

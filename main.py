@@ -143,6 +143,9 @@ def get_er20_contract_from_address(chain, token_address):
 def load_stream_contract_by_chain(chain_id):
     return web3_service.get_stream_contract_by_chain(chain_id)
 
+def load_token_lock_contract_by_chain(chain_id):
+    return web3_service.get_token_lockup_contract_by_chain(chain=chain_id)
+
 def compare_stream_durations(start_time, stop_time, is_cancelled) -> str:
     now  = int(datetime.now().timestamp())
     start = int(start_time)
@@ -1161,3 +1164,83 @@ def get_user_liquidity_portfolio_per_asset(user):
             'status_code': 200,
             'data': None
         })
+    
+@app.route('/api/v1/token_lockups/list', methods=['GET'])
+@only_when_authenticated
+def get_token_lockups_by_user():
+    chain_id = request.args.get('chain')
+    user = request.args.get('user')
+    data = []
+
+    if chain_id and user:
+        try:
+            token_lockup_contract = load_token_lock_contract_by_chain(chain_id=int(chain_id))
+            if token_lockup_contract is not None:
+                total_lockups_by_ser = token_lockup_contract.functions.totalLockupsByUser(user).call()
+                if total_lockups_by_ser and total_lockups_by_ser > 0:
+                    for index in range(0, int(total_lockups_by_ser)):
+                        user_lockups = token_lockup_contract.functions.userLockuData(user, index).call()
+                        if user_lockups is not None:
+                            user_lockup_data = {
+                                'lockup_id' : user_lockups[0],
+                                'asset' : user_lockups[1],
+                                'owner' : user_lockups[2],
+                                'recipient' : user_lockups[3],
+                                'title' : user_lockups[4],
+                                'deposit' : user_lockups[5],
+                                'unlock_date' : user_lockups[6],
+                                'createdAt' : user_lockups[10]
+                            }
+                            # uint256 id;
+                            # IERC20 asset;
+                            # address owner;
+                            # address recipient;
+                            # string title;
+                            # uint256 deposit;
+                            # uint256 unlockDate;
+                            # uint256 remainingBalance;
+                            # uint256 totalWithdrawn;
+                            # uint256 lastUnlockDate;
+                            # uint256 createdAt;
+
+                            data.append(user_lockup_data)
+                           
+                        
+                    data.sort(key=lambda x: x['createdAt'], reverse=True)
+
+                    return {
+                        'status': True,
+                        'status_code': 200,
+                        'data': data,
+                        'message': 'Success'
+                    }
+                else:
+                    return {
+                        'status': True,
+                        'status_code': 200,
+                        'data': [],
+                        'message': 'Empty dataset'
+                    }
+            else:
+                return jsonify({
+                    'status' : False,
+                    'status_code': 500,
+                    'data': None,
+                    'message': 'Error! Something went wrong'
+                })
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            return {
+                'status': False,
+                'status_code': 500,
+                'data': None,
+                'message': 'Error! Something went wrong'
+            }
+    else:
+        return jsonify({
+            'message': 'Success',
+            'status': True,
+            'status_code': 200,
+            'data': None
+    })
