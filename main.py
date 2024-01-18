@@ -1189,7 +1189,8 @@ def get_token_lockups_by_user():
                                 'title' : user_lockups[4],
                                 'deposit' : user_lockups[5],
                                 'unlock_date' : user_lockups[6],
-                                'createdAt' : user_lockups[10]
+                                'createdAt' : user_lockups[10],
+                                'type': "Incoming" if user_lockups[2] != user else "Outgoing"
                             }
                             # uint256 id;
                             # IERC20 asset;
