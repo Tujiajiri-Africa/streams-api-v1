@@ -1287,40 +1287,35 @@ def get_lockup_by_id(id):
             if token_lock_contract is not None:
                 lockup_item = token_lock_contract.functions.getLockupInfo(int(id)).call()
                 if lockup_item is not None:
-                    _asset_info = get_er20_contract_from_address(chain=int(chain_id), token_address=lockup_item[2])
+                    _asset_info = get_er20_contract_from_address(chain=int(chain_id), token_address=lockup_item[3])
                     if _asset_info is not None:
-                        _asset_info['address'] =  lockup_item[2]
+                        _asset_info['address'] =  lockup_item[3]
 
-                    formated_deposit = lockup_item[1] / (10 ** int(_asset_info.get('decimals')))
-                    formated_balance = lockup_item[4] / (10 ** int(_asset_info.get('decimals')))
-                    formated_total_withdrawn = lockup_item[5] / (10 ** int(_asset_info.get('decimals')))
+                    formated_deposit = lockup_item[2] / (10 ** int(_asset_info.get('decimals')))
+                    formated_balance = lockup_item[5] / (10 ** int(_asset_info.get('decimals')))
+                    formated_total_withdrawn = lockup_item[6] / (10 ** int(_asset_info.get('decimals')))
 
-                    unlockDateTs = lockup_item[6]
+                    unlockDateTs = lockup_item[7] 
+                    creationDateTs = lockup_item[9]
 
-                    total_lockup_duration_in_sec = get_total_seconds_from_timestamps(start_timestamp=1705618075, end_timestamp=1705618521)
+                    total_lockup_duration_in_sec = get_total_seconds_from_timestamps(start_timestamp=creationDateTs, end_timestamp=unlockDateTs)
 
                     duration = format_lockup_duration(seconds=total_lockup_duration_in_sec)
 
                     lockup_item_info.update({
                         'lockup_id': id,
                         'owner': lockup_item[0],
-                        'deposit' : format(formated_deposit, '.3f'), #lockup_item[1],
+                        'recipient': lockup_item[1],
+                        'deposit' : format(formated_deposit, '.3f'), 
                         'asset' : _asset_info,
-                        'title' : lockup_item[3],
-                        'remainingBalance' : format(formated_balance, ".3f"), #lockup_item[4],
-                        'totalWithdrawn' : format(formated_total_withdrawn, '.3f'), #lockup_item[5],
+                        'title' : lockup_item[4],
+                        'remainingBalance' : format(formated_balance, ".3f"), 
+                        'totalWithdrawn' : format(formated_total_withdrawn, '.3f'), 
                         'unlockDate' : unlockDateTs,
-                        'duration': duration
-                        #'lastUnlockDate' : lockup_item[8]
+                        'duration': duration,
+                        'lastUnlockDate' : lockup_item[8]
                     })
-        # address owner,
-        # uint256 deposit,
-        # IERC20 asset,
-        # string memory title,
-        # uint256 remainingBalance,
-        # uint256 totalWithdrawn,
-        # uint256 unlockDate,
-        # uint256 lastUnlockDate
+
                     return jsonify({
                         'status': True,
                         'status_code' : 200,
