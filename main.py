@@ -1318,7 +1318,7 @@ def get_lockup_by_id(id):
                     duration = format_lockup_duration(seconds=total_lockup_duration_in_sec)
 
                     lockup_item_info.update({
-                        'lockup_id': id,
+                        'lockupId': id,
                         'owner': lockup_item[0],
                         'recipient': lockup_item[1],
                         'deposit' : format(formated_deposit, '.3f'), 
