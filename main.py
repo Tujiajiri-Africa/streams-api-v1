@@ -184,6 +184,33 @@ def calculate_rate_per_second(deposit, start_time, stop_time, token_decimals):
         rate = 0
     return rate
 
+def get_total_seconds_from_timestamps(start_timestamp, end_timestamp):
+    start_ts = datetime.fromtimestamp(start_timestamp) #1705618075
+    end_ts = datetime.fromtimestamp(end_timestamp) #1705618521
+
+    delta = end_ts - start_ts
+    total_seconds = delta.total_seconds()
+    print(total_seconds)
+    return total_seconds
+
+def format_lockup_duration(seconds, granularity=2):
+    result = []
+    intervals = (
+        ('weeks', 604800),  # 60 * 60 * 24 * 7
+        ('days', 86400),    # 60 * 60 * 24
+        ('hours', 3600),    # 60 * 60
+        ('minutes', 60),
+        ('seconds', 1),
+    )
+    for name, count in intervals:
+        value = seconds // count
+        if value:
+            seconds -= value * count
+            if value == 1:
+                name = name.rstrip('s')
+            result.append("{} {}".format(value, name))
+    return ', '.join(result[:granularity])
+
 def handle_new_stream_creation_event(event):
     try:
         result = json.loads(Web3.toJSON(event))
@@ -1245,3 +1272,89 @@ def get_token_lockups_by_user():
             'status_code': 200,
             'data': None
     })
+
+@app.route('/api/v1/token_lockups/<int:id>/details', methods=['GET'])
+@only_when_authenticated
+def get_lockup_by_id(id):
+    try:
+        chain_id = request.args.get('chain')
+        user = request.args.get('user')
+
+        lockup_item_info = {}
+        
+        if chain_id and user:
+            token_lock_contract = load_token_lock_contract_by_chain(chain_id=int(chain_id))
+            if token_lock_contract is not None:
+                lockup_item = token_lock_contract.functions.getLockupInfo(int(id)).call()
+                if lockup_item is not None:
+                    _asset_info = get_er20_contract_from_address(chain=int(chain_id), token_address=lockup_item[2])
+                    if _asset_info is not None:
+                        _asset_info['address'] =  lockup_item[2]
+
+                    formated_deposit = lockup_item[1] / (10 ** int(_asset_info.get('decimals')))
+                    formated_balance = lockup_item[4] / (10 ** int(_asset_info.get('decimals')))
+                    formated_total_withdrawn = lockup_item[5] / (10 ** int(_asset_info.get('decimals')))
+
+                    unlockDateTs = lockup_item[6]
+
+                    total_lockup_duration_in_sec = get_total_seconds_from_timestamps(start_timestamp=1705618075, end_timestamp=1705618521)
+
+                    duration = format_lockup_duration(seconds=total_lockup_duration_in_sec)
+
+                    lockup_item_info.update({
+                        'lockup_id': id,
+                        'owner': lockup_item[0],
+                        'deposit' : format(formated_deposit, '.3f'), #lockup_item[1],
+                        'asset' : _asset_info,
+                        'title' : lockup_item[3],
+                        'remainingBalance' : format(formated_balance, ".3f"), #lockup_item[4],
+                        'totalWithdrawn' : format(formated_total_withdrawn, '.3f'), #lockup_item[5],
+                        'unlockDate' : unlockDateTs,
+                        'duration': duration
+                        #'lastUnlockDate' : lockup_item[8]
+                    })
+        # address owner,
+        # uint256 deposit,
+        # IERC20 asset,
+        # string memory title,
+        # uint256 remainingBalance,
+        # uint256 totalWithdrawn,
+        # uint256 unlockDate,
+        # uint256 lastUnlockDate
+                    return jsonify({
+                        'status': True,
+                        'status_code' : 200,
+                        'data': lockup_item_info,
+                        'message': 'Success'
+                    })
+                else:
+                    return jsonify({
+                        'status': False,
+                        'status_code': 404,
+                        'data': [],
+                        'message' : 'Lockup Item Not Found'
+                })
+            else:
+                return jsonify({
+                    'status' : False,
+                    'status_code': 500,
+                    'data': None,
+                    'message': 'Error! Something went wrong communicating with contract'
+                    })
+        else:
+            return jsonify({
+                'status':  False,
+                'status_code': 500,
+                'data': None,
+                'message': "Wrong user and chain parameters"
+            })
+
+    except Exception as e:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        return {
+            'status': False,
+            'status_code': 500,
+            'data': None,
+            'message': 'Error! Something went wrong'
+        }

@@ -10,7 +10,7 @@ from artifacts.abis.kava_evm_testnet_stream_v2 import kava_evm_tetsnet_stream_v2
 from artifacts.abis.kava_evm_stream_testnet_abi_v3 import kava_evm_testnet_v3_stream_abi
 from artifacts.abis.kava_evm_testnet_stream_v4 import kava_evm_testnet_stream_v4_abi
 from artifacts.abis.kava_evm_testnet_stream_vault_v5_abi import kava_evm_testnet_stream_vault_v5_abi
-from artifacts.abis.kava_evm_testnet_token_lockup_v4 import kava_evm_testnet_token_lockup_v4_abi
+from artifacts.abis.kava_evm_testnet_token_lockup_v5 import kava_evm_testnet_token_lcokup_v5_abi
 
 from artifacts.abis.arbitrum_one_stream_mainnet import arbitrum_one_mainnet_stream_abi
 from artifacts.abis.arbitrim_one_stream_testnet import arbitrum_one_testnet_stream_abi
@@ -266,8 +266,8 @@ class Web3Service(object):
             if web3_service is not None:
                 if chain == chains['kava_evm_testnet']:
                     active_token_lockup_contract = web3_service.eth.contract(
-                        address=AjiraPayStreamConsts.KAVA_EVM_TESTNET_TOKEN_LCOKUP_V4_ADDRESS,
-                        abi=kava_evm_testnet_token_lockup_v4_abi
+                        address=AjiraPayStreamConsts.KAVA_EVM_TESTNET_TOKEN_LOCKUP_V5_ADDRESS,
+                        abi=kava_evm_testnet_token_lcokup_v5_abi
                     )
                 else:
                     active_token_lockup_contract = None
