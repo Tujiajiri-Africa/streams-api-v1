@@ -1284,6 +1284,7 @@ def get_lockup_by_id(id):
         
         locked_supply_percentage = None
         withdrawn_percentage = None
+        lockup_type = None
 
         if chain_id and user:
             token_lock_contract = load_token_lock_contract_by_chain(chain_id=int(chain_id))
@@ -1317,10 +1318,18 @@ def get_lockup_by_id(id):
 
                     duration = format_lockup_duration(seconds=total_lockup_duration_in_sec)
 
+                    lockup_owner = lockup_item[0]
+                    lockup_recipient = lockup_item[1]
+
+                    if lockup_owner == lockup_recipient or lockup_owner == user:
+                        lockup_type = "Outgoing"
+                    else:
+                        lockup_type = "Incoming"
+
                     lockup_item_info.update({
                         'lockupId': id,
-                        'owner': lockup_item[0],
-                        'recipient': lockup_item[1],
+                        'owner': lockup_owner,
+                        'recipient': lockup_recipient,
                         'deposit' : format(formated_deposit, '.3f'), 
                         'asset' : _asset_info,
                         'title' : lockup_item[4],
@@ -1331,7 +1340,8 @@ def get_lockup_by_id(id):
                         'lastUnlockDate' : lockup_item[8],
                         'percentageOfSupplyLocked': format(locked_supply_percentage, '.4f'),
                         'percentageOfLockupWithdrawn': format(withdrawn_percentage, '.2f'),
-                        'createdAt': creationDateTs
+                        'createdAt': creationDateTs,
+                        'type': lockup_type
                     })
 
                     return jsonify({
