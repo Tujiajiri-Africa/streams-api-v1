@@ -286,11 +286,17 @@ class Web3Service(object):
             name = contract.functions.name().call()
             symbol = contract.functions.symbol().call()
             decimals = contract.functions.decimals().call()
+            total_supply = contract.functions.totalSupply().call()
+            formated_supply = None
+
+            if total_supply > 0:
+                formated_supply = int(total_supply / (10 ** decimals))
 
             ticker = {
                 'name': name,
                 'symbol': symbol,
-                'decimals': decimals
+                'decimals': decimals,
+                'total_supply': formated_supply
              }
             
             return ticker

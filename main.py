@@ -1282,6 +1282,9 @@ def get_lockup_by_id(id):
 
         lockup_item_info = {}
         
+        locked_supply_percentage = None
+        withdrawn_percentage = None
+
         if chain_id and user:
             token_lock_contract = load_token_lock_contract_by_chain(chain_id=int(chain_id))
             if token_lock_contract is not None:
@@ -1291,9 +1294,21 @@ def get_lockup_by_id(id):
                     if _asset_info is not None:
                         _asset_info['address'] =  lockup_item[3]
 
-                    formated_deposit = lockup_item[2] / (10 ** int(_asset_info.get('decimals')))
-                    formated_balance = lockup_item[5] / (10 ** int(_asset_info.get('decimals')))
-                    formated_total_withdrawn = lockup_item[6] / (10 ** int(_asset_info.get('decimals')))
+                    token_decimals = _asset_info.get('decimals')
+                    deposit = lockup_item[2]
+                    withdrawn = lockup_item[6]
+
+                    formated_deposit = deposit / (10 ** int(token_decimals))
+                    formated_balance = lockup_item[5] / (10 ** int(token_decimals))
+                    formated_total_withdrawn = withdrawn / (10 ** int(token_decimals))
+
+                    
+                    total_supply = _asset_info.get("total_supply")
+                    if total_supply is not None and total_supply > 0 and token_decimals is not None and token_decimals > 0:
+                        locked_supply_percentage = ((lockup_item[2] / total_supply) * 100) / (10 ** token_decimals)
+
+                    if deposit is not None and deposit > 0 and token_decimals is not None and token_decimals > 0:
+                        withdrawn_percentage = ((withdrawn / deposit) * 100) / (10 ** token_decimals)
 
                     unlockDateTs = lockup_item[7] 
                     creationDateTs = lockup_item[9]
@@ -1312,8 +1327,10 @@ def get_lockup_by_id(id):
                         'remainingBalance' : format(formated_balance, ".3f"), 
                         'totalWithdrawn' : format(formated_total_withdrawn, '.3f'), 
                         'unlockDate' : unlockDateTs,
-                        'duration': duration,
-                        'lastUnlockDate' : lockup_item[8]
+                        'lockDuration': duration,
+                        'lastUnlockDate' : lockup_item[8],
+                        'percentageOfSupplyLocked': format(locked_supply_percentage, '.4f'),
+                        'percentageOfLockupWithdrawn': format(withdrawn_percentage, '.2f')
                     })
 
                     return jsonify({
