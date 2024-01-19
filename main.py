@@ -1330,7 +1330,8 @@ def get_lockup_by_id(id):
                         'lockDuration': duration,
                         'lastUnlockDate' : lockup_item[8],
                         'percentageOfSupplyLocked': format(locked_supply_percentage, '.4f'),
-                        'percentageOfLockupWithdrawn': format(withdrawn_percentage, '.2f')
+                        'percentageOfLockupWithdrawn': format(withdrawn_percentage, '.2f'),
+                        'createdAt': creationDateTs
                     })
 
                     return jsonify({
