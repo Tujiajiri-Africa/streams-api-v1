@@ -38,7 +38,8 @@ headers = [
 
 origins=[
         'https://stream.ajirapay.finance', 
-        'http://localhost:3000'
+        'http://localhost:3000',
+        'https://stream-interface-v2.vercel.app'
     ]
 
 CORS(app, 
