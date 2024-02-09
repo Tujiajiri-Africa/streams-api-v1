@@ -1424,7 +1424,6 @@ def get_incoming_streams_from_linea_goerli():
         if endpoint is not None:
             res = requests.post(endpoint, json={'query': query, 'variables': variables})
             data = res.json()  
-            print(data)
             data = data['data']['streams']
             for i in data:
                 stream_id = i['id']
@@ -1441,6 +1440,7 @@ def get_incoming_streams_from_linea_goerli():
                     'deposit': i['deposit'],
                     'tokenAddress': token_address,
                     'tokenSymbol': token_info.get('symbol'),
+                    'decimals': token_info.get('decimals'),
                     'recipient': i['recipient'],
                     'sender': i['sender']
                 })
