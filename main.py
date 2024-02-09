@@ -39,7 +39,8 @@ headers = [
 origins=[
         'https://stream.ajirapay.finance', 
         'http://localhost:3000',
-        'https://stream-interface-v2.vercel.app'
+        'https://stream-interface-v2.vercel.app',
+        'https://app.ajirapay.finance/'
     ]
 
 CORS(app, 
@@ -1506,7 +1507,7 @@ def get_outgoing_streams_from_linea_goerli():
 
                 stream_contract = web3_service.get_v2_stream_contract_by_chain(chain_id=int(chain_id))
                 stream_info = stream_contract.functions.getStream(int(stream_id)).call()
-                
+
                 token_address = stream_info[3]
 
                 token_info = get_er20_contract_from_address(int(chain_id), token_address)
