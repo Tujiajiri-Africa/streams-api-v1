@@ -40,7 +40,7 @@ origins=[
         'https://stream.ajirapay.finance', 
         'http://localhost:3000',
         'https://stream-interface-v2.vercel.app',
-        'https://app.ajirapay.finance/'
+        'https://app.ajirapay.finance'
     ]
 
 CORS(app, 
