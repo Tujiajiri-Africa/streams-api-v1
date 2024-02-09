@@ -44,6 +44,9 @@ class AjiraPayStreamConsts(object):
     LINEA_MAINNET_CHAIN_ID = 59144
     LINEA_TESTNET_CHAIN_ID = 59140
 
+    LINEA_GOERLI_SUBGRAPH_ENDPOINT = 'https://graph-query.goerli.linea.build/subgraphs/name/tujiajiri-africa/ajirapay-linea-goerli'
+    LINEA_MAINNET_SUBGRAPH_ENDPOINT = ""
+
     SLACK_WEBHOOK_URL = os.environ.get('SLACK_WEBHOOK_URL')
 
     OPTIMISM_MAINNET_RPC = os.environ.get('OPTIMISM_MAINNET_RPC')

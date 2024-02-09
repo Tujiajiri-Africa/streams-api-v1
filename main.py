@@ -14,6 +14,8 @@ from datetime import datetime, timedelta
 from functools import wraps
 import jwt
 from jwt.exceptions import ExpiredSignatureError
+import requests
+from services.graphql_service import GraphQLService
 
 app = Flask(__name__)
 
@@ -22,6 +24,7 @@ app.config['SECRET_KEY'] = os.environ.get('APP_SECRET_KEY')
 logger_service = LoggerService()
 db_service = DbService()
 web3_service = Web3Service()
+graphql_service = GraphQLService()
 
 headers = [
     'Access-Control-Allow-Headers',
@@ -1372,6 +1375,113 @@ def get_lockup_by_id(id):
                 'message': "Wrong user and chain parameters"
             })
 
+    except Exception as e:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        return {
+            'status': False,
+            'status_code': 500,
+            'data': None,
+            'message': 'Error! Something went wrong'
+        }
+    
+
+@app.route('/api/v1/streams/incoming', methods=['GET'])
+@only_when_authenticated
+def get_incoming_streams_from_linea_goerli():
+    recipient = request.args.get('recipient')
+    chain_id = request.args.get('chain')
+
+    endpoint = graphql_service.get_endpoint_by_chain(chain_id=int(chain_id))
+
+    variables = {
+        'recipient': recipient
+    }
+
+    query = """
+        query getIncomingUserStreams($recipient: String!)
+        {
+            streams(first: 1000, orderBy: timestamp, orderDirection: desc, where:{recipient: $recipient}){
+                id
+                deposit
+                startTime
+                stopTime
+                recipient
+                sender
+                timestamp
+                token {
+                    id
+                    decimals
+                    symbol
+                    name
+                }
+            }
+        }"""
+    try:
+        if endpoint is not None:
+            res = requests.post(endpoint, json={'query': query, 'variables': variables})
+            data = res.json()  
+            return jsonify(data['data']['streams'])
+        else:
+            return {
+                'status': False,
+                'status_code': 500,
+                'data': None,
+                'message': 'Invalid endpoint'
+        }
+    except Exception as e:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        return {
+            'status': False,
+            'status_code': 500,
+            'data': None,
+            'message': 'Error! Something went wrong'
+        }
+    
+@app.route('/api/v1/streams/outgoing', methods=['GET'])
+@only_when_authenticated
+def get_outgoing_streams_from_linea_goerli():
+    sender = request.args.get('sender')
+    chain_id = request.args.get('chain')
+
+    endpoint = graphql_service.get_endpoint_by_chain(chain_id=int(chain_id))
+
+    variables = {
+        'sender': sender
+    }
+
+    query = """
+        query getIncomingUserStreams($sender: String!)
+        {
+            streams(first: 1000, orderBy: timestamp, orderDirection: desc, where:{sender: $sender}){
+                id
+                deposit
+                startTime
+                stopTime
+                recipient
+                sender
+                timestamp
+                token {
+                    id
+                    decimals
+                    symbol
+                    name
+                }
+            }
+        }"""
+    try:
+        if endpoint is not None:
+            res = requests.post(endpoint, json={'query': query, 'variables': variables})
+            data = res.json()  
+            return jsonify(data['data']['streams'])
+        else:
+            return {
+                'status': False,
+                'status_code': 500,
+                'data': None,
+                'message': 'Invalid endpoint'
+        }
     except Exception as e:
         traceback.print_exc()
         logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
