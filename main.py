@@ -1440,7 +1440,9 @@ def get_incoming_streams_from_linea_goerli():
                     'timestamp': i['timestamp'],
                     'deposit': i['deposit'],
                     'tokenAddress': token_address,
-                    'tokenSymbol': token_info.get('symbol')
+                    'tokenSymbol': token_info.get('symbol'),
+                    'recipient': i['recipient'],
+                    'sender': i['sender']
                 })
             
             return jsonify(response_data)
