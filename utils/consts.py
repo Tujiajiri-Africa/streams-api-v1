@@ -137,3 +137,6 @@ class AjiraPayStreamConsts(object):
 
     bsc_mainnet_stream_contract_address = ''
     bsc_testnet_stream_contract_address = ''
+
+    #V2 With Subgraph Implementation
+    LINEA_GOERLI_TESTNET_STREAM_V2_ADDRESS = '0xd8FDE1F90895AB64E74efD376129Ae3e79F1B9f9'

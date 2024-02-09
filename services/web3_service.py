@@ -37,6 +37,9 @@ from artifacts.abis.polygon_stream_mumbai import polygon_mumbai_stream_abi
 from artifacts.abis.linea_testnet_v1_stream_vault import linea_testnet_v1_stream_vault_abi
 from artifacts.abis.linea_mainnet_v1_stream_vault import linea_mainnet_v1_stream_vault_abi
 
+#V2 from subgraph
+from artifacts.abis.linea_testnet_stream_v2_from_subgraph import linea_testnet_stream_v2_abi_from_subgraph
+
 from artifacts.abis.erc20_abi import erc20_contract_abi
 
 import traceback
@@ -304,3 +307,21 @@ class Web3Service(object):
             traceback.print_exc()
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
 
+    @staticmethod
+    def get_v2_stream_contract_by_chain(chain_id):
+        try:
+            web3_service = Web3Service.get_web3_service_by_chain(chain=chain_id)
+            if web3_service is not None:
+                if chain_id == chains['linea_testnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.LINEA_GOERLI_TESTNET_STREAM_V2_ADDRESS,
+                        abi=linea_testnet_stream_v2_abi_from_subgraph
+                    )
+                else:
+                    active_stream_contract = None
+                return active_stream_contract
+            else:
+                return None
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())

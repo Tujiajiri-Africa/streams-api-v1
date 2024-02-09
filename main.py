@@ -1395,6 +1395,8 @@ def get_incoming_streams_from_linea_goerli():
 
     endpoint = graphql_service.get_endpoint_by_chain(chain_id=int(chain_id))
 
+    response_data = []
+
     variables = {
         'recipient': recipient
     }
@@ -1422,13 +1424,32 @@ def get_incoming_streams_from_linea_goerli():
         if endpoint is not None:
             res = requests.post(endpoint, json={'query': query, 'variables': variables})
             data = res.json()  
-            return jsonify(data['data']['streams'])
+            print(data)
+            data = data['data']['streams']
+            for i in data:
+                stream_id = i['id']
+
+                stream_contract = web3_service.get_v2_stream_contract_by_chain(chain_id=int(chain_id))
+                stream_info = stream_contract.functions.getStream(int(stream_id)).call()
+                token_address = stream_info[3]
+                token_info = get_er20_contract_from_address(int(chain_id), token_address)
+                response_data.append({
+                    'id': stream_id,
+                    'startTime': i['startTime'],
+                    'stopTime': i['stopTime'],
+                    'timestamp': i['timestamp'],
+                    'deposit': i['deposit'],
+                    'tokenAddress': token_address,
+                    'tokenSymbol': token_info.get('symbol')
+                })
+            
+            return jsonify(response_data)
         else:
             return {
                 'status': False,
                 'status_code': 500,
                 'data': None,
-                'message': 'Invalid endpoint'
+                'message': 'Something went wrong fetching stream data'
         }
     except Exception as e:
         traceback.print_exc()
