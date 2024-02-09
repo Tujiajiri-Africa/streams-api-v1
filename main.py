@@ -216,6 +216,12 @@ def format_lockup_duration(seconds, granularity=2):
             result.append("{} {}".format(value, name))
     return ', '.join(result[:granularity])
 
+def calculate_percentage_streamed(deposit, recipient_balance):
+    if deposit and deposit > 0:
+        return (recipient_balance / deposit) * 100
+    else:
+        return None
+
 def handle_new_stream_creation_event(event):
     try:
         result = json.loads(Web3.toJSON(event))
@@ -1432,7 +1438,15 @@ def get_incoming_streams_from_linea_goerli():
                 stream_contract = web3_service.get_v2_stream_contract_by_chain(chain_id=int(chain_id))
                 stream_info = stream_contract.functions.getStream(int(stream_id)).call()
                 token_address = stream_info[3]
+                recipient = stream_info[1]
+                deposit = stream_info[2]
+
+                recipient_balance = stream_contract.functions.balanceOf(int(stream_id), recipient).call()
+
+                streamed_percentage = calculate_percentage_streamed(deposit=deposit, recipient_balance=recipient_balance)
+
                 token_info = get_er20_contract_from_address(int(chain_id), token_address)
+
                 response_data.append({
                     'id': stream_id,
                     'startTime': i['startTime'],
@@ -1443,7 +1457,8 @@ def get_incoming_streams_from_linea_goerli():
                     'tokenSymbol': token_info.get('symbol'),
                     'decimals': token_info.get('decimals'),
                     'recipient': i['recipient'],
-                    'sender': i['sender']
+                    'sender': i['sender'],
+                    'streamedPercentage': format(streamed_percentage, '.2f')
                 })
             
             return jsonify(response_data)
@@ -1509,6 +1524,14 @@ def get_outgoing_streams_from_linea_goerli():
                 stream_info = stream_contract.functions.getStream(int(stream_id)).call()
 
                 token_address = stream_info[3]
+                recipient = stream_info[1]
+                deposit = stream_info[2]
+
+                recipient_balance = stream_contract.functions.balanceOf(int(stream_id), recipient).call()
+
+                streamed_percentage = calculate_percentage_streamed(deposit=deposit, recipient_balance=recipient_balance)
+
+                token_info = get_er20_contract_from_address(int(chain_id), token_address)
 
                 token_info = get_er20_contract_from_address(int(chain_id), token_address)
 
@@ -1522,7 +1545,8 @@ def get_outgoing_streams_from_linea_goerli():
                     'tokenSymbol': token_info.get('symbol'),
                     'decimals': token_info.get('decimals'),
                     'recipient': i['recipient'],
-                    'sender': i['sender']
+                    'sender': i['sender'],
+                    'streamedPercentage': format(streamed_percentage, '.2f')
                 })
             
             return jsonify(response_data)
