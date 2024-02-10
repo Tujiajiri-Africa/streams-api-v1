@@ -1402,6 +1402,8 @@ def get_incoming_streams_from_linea_goerli():
 
     endpoint = graphql_service.get_endpoint_by_chain(chain_id=int(chain_id))
 
+    is_cancelled = False
+
     response_data = []
 
     variables = {
@@ -1425,6 +1427,13 @@ def get_incoming_streams_from_linea_goerli():
                     symbol
                     name
                 }
+                cancellation{
+                    id
+                    recipientBalance
+                    senderBalance
+                    timestamp
+                    txhash
+                }
             }
         }"""
     try:
@@ -1447,6 +1456,11 @@ def get_incoming_streams_from_linea_goerli():
 
                 token_info = get_er20_contract_from_address(int(chain_id), token_address)
 
+                if i['cancellation'] is not None:
+                    is_cancelled = True
+                
+                status = compare_stream_durations(start_time=i['startTime'], stop_time=i['stopTime'], is_cancelled=is_cancelled)
+
                 response_data.append({
                     'id': stream_id,
                     'startTime': i['startTime'],
@@ -1458,7 +1472,8 @@ def get_incoming_streams_from_linea_goerli():
                     'decimals': token_info.get('decimals'),
                     'recipient': i['recipient'],
                     'sender': i['sender'],
-                    'streamedPercentage': format(streamed_percentage, '.2f')
+                    'streamedPercentage': format(streamed_percentage, '.2f'),
+                    'status': status
                 })
             
             return jsonify(response_data)
@@ -1488,6 +1503,8 @@ def get_outgoing_streams_from_linea_goerli():
 
     endpoint = graphql_service.get_endpoint_by_chain(chain_id=int(chain_id))
 
+    is_cancelled = False
+
     variables = {
         'sender': sender
     }
@@ -1508,6 +1525,13 @@ def get_outgoing_streams_from_linea_goerli():
                     decimals
                     symbol
                     name
+                }
+                cancellation{
+                    id
+                    recipientBalance
+                    senderBalance
+                    timestamp
+                    txhash
                 }
             }
         }"""
@@ -1535,6 +1559,11 @@ def get_outgoing_streams_from_linea_goerli():
 
                 token_info = get_er20_contract_from_address(int(chain_id), token_address)
 
+                if i['cancellation'] is not None:
+                    is_cancelled = True
+                
+                status = compare_stream_durations(start_time=i['startTime'], stop_time=i['stopTime'], is_cancelled=is_cancelled)
+
                 response_data.append({
                     'id': stream_id,
                     'startTime': i['startTime'],
@@ -1546,7 +1575,8 @@ def get_outgoing_streams_from_linea_goerli():
                     'decimals': token_info.get('decimals'),
                     'recipient': i['recipient'],
                     'sender': i['sender'],
-                    'streamedPercentage': format(streamed_percentage, '.2f')
+                    'streamedPercentage': format(streamed_percentage, '.2f'),
+                    'status': status
                 })
             
             return jsonify(response_data)
