@@ -1449,10 +1449,15 @@ def get_incoming_streams_from_v2():
                 token_address = stream_info[3]
                 recipient = stream_info[1]
                 deposit = stream_info[2]
+                remaining_balance  = stream_info[6]
 
                 recipient_balance = stream_contract.functions.balanceOf(int(stream_id), recipient).call()
 
-                streamed_percentage = calculate_percentage_streamed(deposit=deposit, recipient_balance=recipient_balance)
+                total_withdrawn = deposit - remaining_balance
+
+                total_amount_by_recipient = recipient_balance + total_withdrawn
+
+                streamed_percentage = calculate_percentage_streamed(deposit=deposit, recipient_balance=total_amount_by_recipient)
 
                 token_info = get_er20_contract_from_address(int(chain_id), token_address)
 
@@ -1550,10 +1555,15 @@ def get_outgoing_streams_from_v2():
                 token_address = stream_info[3]
                 recipient = stream_info[1]
                 deposit = stream_info[2]
+                remaining_balance  = stream_info[6]
 
                 recipient_balance = stream_contract.functions.balanceOf(int(stream_id), recipient).call()
 
-                streamed_percentage = calculate_percentage_streamed(deposit=deposit, recipient_balance=recipient_balance)
+                total_withdrawn = deposit - remaining_balance
+
+                total_amount_by_recipient = recipient_balance + total_withdrawn
+
+                streamed_percentage = calculate_percentage_streamed(deposit=deposit, recipient_balance=total_amount_by_recipient)
 
                 token_info = get_er20_contract_from_address(int(chain_id), token_address)
 
