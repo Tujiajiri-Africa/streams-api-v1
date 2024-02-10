@@ -56,9 +56,9 @@ stream_types = {
 }
 
 stream_statuses = {
-    'active': 'Active',
-    'completed': 'Completed',
-    'pending': 'Pending',
+    'active': 'Streaming',
+    'completed': 'Ended',
+    'pending': 'Pending Start',
     'cancelled': 'Cancelled'
 }
 
