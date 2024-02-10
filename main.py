@@ -1441,6 +1441,8 @@ def get_incoming_streams_from_v2():
             res = requests.post(endpoint, json={'query': query, 'variables': variables})
             data = res.json()  
             data = data['data']['streams']
+            data = filter(lambda x: x['cancellation'] is None, data)
+
             for i in data:
                 stream_id = i['id']
 
@@ -1545,6 +1547,7 @@ def get_outgoing_streams_from_v2():
             res = requests.post(endpoint, json={'query': query, 'variables': variables})
             data = res.json()  
             data = data['data']['streams']
+            data = filter(lambda x: x['cancellation'] is None, data)
 
             for i in data:
                 stream_id = i['id']
