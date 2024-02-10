@@ -1396,7 +1396,7 @@ def get_lockup_by_id(id):
 
 @app.route('/api/v1/streams/incoming', methods=['GET'])
 @only_when_authenticated
-def get_incoming_streams_from_linea_goerli():
+def get_incoming_streams_from_v2():
     recipient = request.args.get('recipient')
     chain_id = request.args.get('chain')
 
@@ -1496,7 +1496,7 @@ def get_incoming_streams_from_linea_goerli():
     
 @app.route('/api/v1/streams/outgoing', methods=['GET'])
 @only_when_authenticated
-def get_outgoing_streams_from_linea_goerli():
+def get_outgoing_streams_from_v2():
     sender = request.args.get('sender')
     chain_id = request.args.get('chain')
     response_data = []
@@ -1510,7 +1510,7 @@ def get_outgoing_streams_from_linea_goerli():
     }
 
     query = """
-        query getIncomingUserStreams($sender: String!)
+        query getOutgoingUserStreams($sender: String!)
         {
             streams(first: 1000, orderBy: timestamp, orderDirection: desc, where:{sender: $sender}){
                 id

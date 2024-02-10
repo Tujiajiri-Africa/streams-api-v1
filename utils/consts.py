@@ -45,7 +45,7 @@ class AjiraPayStreamConsts(object):
     LINEA_TESTNET_CHAIN_ID = 59140
 
     LINEA_GOERLI_SUBGRAPH_ENDPOINT = 'https://graph-query.goerli.linea.build/subgraphs/name/tujiajiri-africa/ajirapay-linea-goerli'
-    LINEA_MAINNET_SUBGRAPH_ENDPOINT = ""
+    LINEA_MAINNET_SUBGRAPH_ENDPOINT = "https://graph-query.linea.build/subgraphs/name/ajirapay-finance/ajirapay-linea-mainnet"
 
     SLACK_WEBHOOK_URL = os.environ.get('SLACK_WEBHOOK_URL')
 
@@ -140,3 +140,4 @@ class AjiraPayStreamConsts(object):
 
     #V2 With Subgraph Implementation
     LINEA_GOERLI_TESTNET_STREAM_V2_ADDRESS = '0xd8FDE1F90895AB64E74efD376129Ae3e79F1B9f9'
+    LINEA_MAINNET_STREAM_V2_CONTRACT_ADDRESS = "0xD2AA294B9A5097F4A09fd941eD0bE665bd85Eab2"
