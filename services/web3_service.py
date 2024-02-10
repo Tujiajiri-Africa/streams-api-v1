@@ -41,6 +41,8 @@ from artifacts.abis.linea_mainnet_v1_stream_vault import linea_mainnet_v1_stream
 from artifacts.abis.linea_testnet_stream_v2_from_subgraph import linea_testnet_stream_v2_abi_from_subgraph
 from artifacts.abis.linea_mainnet_v2_stream_contract_abi_with_subgraph_implementation import linea_mainnet_v2_stream_abi_from_subgraph
 from artifacts.abis.polygon_pos_v2_stream_contract_abi_with_subgraph import polygon_pos_v2_stream_contract_abi_subgrah_impl
+from artifacts.abis.arbitrum_one_stream_v2_contract_abi_with_subgraph_impl import arbitrum_one_stream_v2_contract_abi_with_subgraph_impl
+
 from artifacts.abis.erc20_abi import erc20_contract_abi
 
 import traceback
@@ -327,6 +329,11 @@ class Web3Service(object):
                     active_stream_contract = web3_service.eth.contract(
                         address=AjiraPayStreamConsts.POLYGON_POS_MAINNET_V2_STREAM_CONTRACT_ADDRESS,
                     abi=polygon_pos_v2_stream_contract_abi_subgrah_impl
+                    )
+                elif chain_id == chains['arbitrum_one_mainnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.ARBITRUM_ONE_STREAM_V2_CONTRACT_ADDRESS,
+                    abi=arbitrum_one_stream_v2_contract_abi_with_subgraph_impl
                     )
                 else:
                     active_stream_contract = None
