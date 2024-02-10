@@ -1557,8 +1557,6 @@ def get_outgoing_streams_from_v2():
 
                 token_info = get_er20_contract_from_address(int(chain_id), token_address)
 
-                token_info = get_er20_contract_from_address(int(chain_id), token_address)
-
                 if i['cancellation'] is not None:
                     is_cancelled = True
                 
