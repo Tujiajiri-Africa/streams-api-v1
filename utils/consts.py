@@ -44,6 +44,13 @@ class AjiraPayStreamConsts(object):
     LINEA_MAINNET_CHAIN_ID = 59144
     LINEA_TESTNET_CHAIN_ID = 59140
 
+    ACTIVELY_SUPPORTED_CHAINS = [
+        LINEA_TESTNET_CHAIN_ID,
+        LINEA_MAINNET_CHAIN_ID,
+        POLYGON_MAINNET_CHAIN_ID,
+        ARBITRUM_ONE_MAINNET_CHAIN_ID
+    ]
+
     LINEA_GOERLI_SUBGRAPH_ENDPOINT = 'https://graph-query.goerli.linea.build/subgraphs/name/tujiajiri-africa/ajirapay-linea-goerli'
     LINEA_MAINNET_SUBGRAPH_ENDPOINT = "https://graph-query.linea.build/subgraphs/name/ajirapay-finance/ajirapay-linea-mainnet"
     POLYGON_MATIC_MAINNET_SUBGRAPH_ENDPOINT ='https://api.thegraph.com/subgraphs/name/tujiajiri-africa/ajirapay-polygon' 

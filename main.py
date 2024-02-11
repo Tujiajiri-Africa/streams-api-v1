@@ -1437,6 +1437,13 @@ def get_incoming_streams_from_v2():
             }
         }"""
     try:
+        if int(chain_id) not in AjiraPayStreamConsts.ACTIVELY_SUPPORTED_CHAINS:
+            return jsonify({
+                'status': True,
+                'status_code': 200,
+                'data': [],
+                'message': 'Chain not supported'
+            })
         if endpoint is not None:
             res = requests.post(endpoint, json={'query': query, 'variables': variables})
             data = res.json()  
@@ -1543,6 +1550,13 @@ def get_outgoing_streams_from_v2():
             }
         }"""
     try:
+        if int(chain_id) not in AjiraPayStreamConsts.ACTIVELY_SUPPORTED_CHAINS:
+            return jsonify({
+                'status': True,
+                'status_code': 200,
+                'data': [],
+                'message': 'Chain not supported'
+            })
         if endpoint is not None:
             res = requests.post(endpoint, json={'query': query, 'variables': variables})
             data = res.json()  
