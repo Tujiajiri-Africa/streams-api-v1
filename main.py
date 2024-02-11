@@ -1490,7 +1490,12 @@ def get_incoming_streams_from_v2():
                     'status': status
                 })
             
-            return jsonify(response_data)
+            return jsonify({
+                'message': 'Success',
+                'status': True,
+                'status_code': 200,
+                'data': response_data
+            })
         else:
             return {
                 'status': False,
@@ -1604,7 +1609,12 @@ def get_outgoing_streams_from_v2():
                     'status': status
                 })
             
-            return jsonify(response_data)
+            return jsonify({
+                'message': 'Success',
+                'status': True,
+                'status_code': 200,
+                'data': response_data
+            })
         else:
             return {
                 'status': False,
