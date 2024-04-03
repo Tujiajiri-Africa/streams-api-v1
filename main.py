@@ -33,7 +33,8 @@ headers = [
     'Authentication',
     'Accept',
     'Access-Control-Allow-Credentials',
-    'Access-Control-Allow-Origin'
+    'Access-Control-Allow-Origin',
+    'mode'
 ]
 
 origins=[
@@ -1631,3 +1632,17 @@ def get_outgoing_streams_from_v2():
             'data': None,
             'message': 'Error! Something went wrong'
         }
+
+@app.route('/api/v2/leaderboard', methods=['GET'])
+@only_when_authenticated
+def fetch_leaderboard():
+    chain_id = request.agrs.get('chain')
+    endpoint = graphql_service.get_endpoint_by_chain(chain_id=int(chain_id))
+
+    query = """
+        query FetchStreamsOnLeaderBoard(){
+            streams(first: 1000, orderBy: timestamp, orderDirection: desc, where:{cancelation: null}){
+                
+            }
+        }
+    """
