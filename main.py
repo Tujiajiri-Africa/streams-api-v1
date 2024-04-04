@@ -1646,3 +1646,50 @@ def fetch_leaderboard():
             }
         }
     """
+    
+@app.route('/api/v1/asset_price', methods=['GET'])
+def fetch_asset_price():
+    base_asset = request.args.get('base_asset')
+    chain_id = request.args.get('chain')
+    try:
+        if int(chain_id) not in AjiraPayStreamConsts.SUPPORTED_PRICE_FEED_CHAINS:
+            return jsonify({
+                'status': False,
+                'status_code': 400,
+                'data': None,
+                'message': 'Chain not supported'
+            })
+        
+        if base_asset not in AjiraPayStreamConsts.SUPPORTED_ORACLE_ASSETS:
+            return jsonify({
+                'status': False,
+                'status_code': 400,
+                'data': None,
+                'message': 'Asset not supported'
+            })
+        
+        contract = web3_service.get_oracle_contract_by_chain_and_base_asset(chain_id=int(chain_id), base_asset=base_asset)
+        oracle_price = contract.functions.latestRoundData().call()
+        decimals = contract.functions.decimals().call()
+        price = format(oracle_price[1] / (10 ** decimals), '.2f')
+        # uint80 roundId,
+        # int256 answer,
+        # uint256 startedAt,
+        # uint256 updatedAt,
+        # uint80 answeredInRound
+        return jsonify({
+            'message': 'Success',
+            'status_code': 200,
+            'status': True,
+            'data': price
+        })
+
+    except:
+        traceback.print_exc()
+        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        return {
+            'status': False,
+            'status_code': 500,
+            'data': None,
+            'message': 'Error! Something went wrong'
+        }

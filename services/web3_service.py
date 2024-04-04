@@ -45,6 +45,9 @@ from artifacts.abis.arbitrum_one_stream_v2_contract_abi_with_subgraph_impl impor
 
 from artifacts.abis.erc20_abi import erc20_contract_abi
 
+#Oracle ABIs
+from artifacts.abis.oracles.mainnet_usdt_usd_priceFeed import chainlink_eth_mainnet_usdt_usd_price_feed_abi
+
 import traceback
 from services.logger_service import LoggerService
 
@@ -343,3 +346,48 @@ class Web3Service(object):
         except:
             traceback.print_exc()
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+
+    
+    @staticmethod
+    def get_oracle_contract_by_chain_and_base_asset(chain_id, base_asset):
+        try:
+            web3_service = Web3Service.get_web3_service_by_chain(chain=chain_id)
+            if web3_service is not None:
+                #if chain_id == chains['ethereum_mainnet']:
+                if base_asset == AjiraPayStreamConsts.ORACLE_USDT_BASE_ASSET:
+                    oracle_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CHAINLINK_ETH_MAINNET_USDT_USD_FEED_ADDRESS,
+                        abi=chainlink_eth_mainnet_usdt_usd_price_feed_abi
+                )
+                elif base_asset == AjiraPayStreamConsts.ORACLE_BTC_BASE_ASSET:
+                    oracle_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CHAINLINK_ETH_MAINNET_BTC_USD_FEED_ADDRESS,
+                        abi=chainlink_eth_mainnet_usdt_usd_price_feed_abi
+                    )
+                elif base_asset == AjiraPayStreamConsts.ORACLE_ETH_BASE_ASSET:
+                    oracle_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CHAINLINK_ETH_MAINNET_ETH_USD_FEED_ADDRESS,
+                        abi=chainlink_eth_mainnet_usdt_usd_price_feed_abi
+                    )
+                elif base_asset == AjiraPayStreamConsts.ORACLE_USDC_BASE_ASSET:
+                    oracle_contract = web3_service.eth.contract(
+                    address=AjiraPayStreamConsts.ORACLE_USDC_BASE_ASSET,
+                    abi=chainlink_eth_mainnet_usdt_usd_price_feed_abi
+                )
+                    #return oracle_contract
+                else:
+                    oracle_contract = None
+                #     #return oracle_contract
+                # elif chain_id == chains['celo_mainnet']:
+                #     oracle_contract = web3_service.eth.contract(
+                #         address=AjiraPayStreamConsts.CHAINLINK_CELO_MAINNET_cUSD_USD_FEED_ADDRESS,
+                #         abi=chainlink_eth_mainnet_usdt_usd_price_feed_abi #abi not verified
+                #     )
+                # else:
+                #     oracle_contract = None
+                return oracle_contract
+            else:
+                return None
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())#use discord instead
