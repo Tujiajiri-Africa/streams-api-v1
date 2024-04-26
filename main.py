@@ -6,6 +6,7 @@ from services.logger_service import LoggerService
 import asyncio
 import traceback
 from web3 import Web3
+from web3.exceptions import ContractLogicError
 import os
 import pymysql.cursors
 from services.db_service import DbService
@@ -1400,7 +1401,7 @@ def get_lockup_by_id(id):
 def get_incoming_streams_from_v2():
     recipient = request.args.get('recipient')
     chain_id = request.args.get('chain')
-
+    stream_info = None
     endpoint = graphql_service.get_endpoint_by_chain(chain_id=int(chain_id))
 
     is_cancelled = False
@@ -1451,11 +1452,16 @@ def get_incoming_streams_from_v2():
             data = data['data']['streams']
             data = filter(lambda x: x['cancellation'] is None, data)
 
+            stream_contract = web3_service.get_v2_stream_contract_by_chain(chain_id=int(chain_id))
+           
             for i in data:
                 stream_id = i['id']
 
-                stream_contract = web3_service.get_v2_stream_contract_by_chain(chain_id=int(chain_id))
-                stream_info = stream_contract.functions.getStream(int(stream_id)).call()
+                try:
+                    stream_info = stream_contract.functions.getStream(int(stream_id)).call()
+                except ContractLogicError as e: 
+                    continue
+
                 token_address = stream_info[3]
                 recipient = stream_info[1]
                 deposit = stream_info[2]
@@ -1520,10 +1526,11 @@ def get_outgoing_streams_from_v2():
     sender = request.args.get('sender')
     chain_id = request.args.get('chain')
     response_data = []
-
+    
     endpoint = graphql_service.get_endpoint_by_chain(chain_id=int(chain_id))
 
     is_cancelled = False
+    stream_info = None
 
     variables = {
         'sender': sender
@@ -1573,7 +1580,10 @@ def get_outgoing_streams_from_v2():
                 stream_id = i['id']
 
                 stream_contract = web3_service.get_v2_stream_contract_by_chain(chain_id=int(chain_id))
-                stream_info = stream_contract.functions.getStream(int(stream_id)).call()
+                try:
+                    stream_info = stream_contract.functions.getStream(int(stream_id)).call()
+                except ContractLogicError as e: 
+                    continue
 
                 token_address = stream_info[3]
                 recipient = stream_info[1]

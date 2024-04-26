@@ -52,7 +52,9 @@ import traceback
 from services.logger_service import LoggerService
 
 logger_service = LoggerService()
-
+#web3==6.17.2
+#Werkzeug==2.3.7
+#web3==6.5.0
 chains = {
     'kava_evm_mainnet': AjiraPayStreamConsts.KAVA_EVM_MAINNET_CHAIN_ID,
     'kava_evm_testnet': AjiraPayStreamConsts.KAVA_EVM_TESNET_CHAIN_ID,
@@ -125,7 +127,7 @@ class Web3Service(object):
             elif chain == chains['linea_testnet']:
                 return AjiraPayStreamConsts.LINEA_TESTNET_HTTP_RPC
             elif chain == chains['linea_mainnet']:
-                return AjiraPayStreamConsts.LINEA_MAINNET_HTTP_RPC #LINEA_MAINNET_WS_RPC
+                return AjiraPayStreamConsts.LINEA_MAINNET_WS_RPC #LINEA_MAINNET_HTTP_RPC
             else:
                 return None
         except:
@@ -134,12 +136,16 @@ class Web3Service(object):
 
     @staticmethod
     def get_web3_service_by_chain(chain):
-        rpc = Web3Service.get_rpc_by_chain(chain=chain)
+        rpc = Web3Service.get_rpc_by_chain(chain=int(chain))
         try:
             if rpc is not None:
-                if chain == chains['polygon_mainnet']: #or chain == chains['linea_mainnet']:
+                if chain == chains['polygon_mainnet'] or chain == chains['linea_mainnet']:
                     return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=600))
-                return Web3(Web3.HTTPProvider(rpc))
+                else:
+                    return Web3(Web3.HTTPProvider(rpc))
+            else:
+                print("NO RPC DETECTED")
+                return None
                 # if chain == chains['polygon_mainnet'] or chain == chains['linea_testnet'] or chain == chains['kava_evm_mainnet']:
                 #     return Web3(Web3.HTTPProvider(rpc))
                 # return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=600))
@@ -147,8 +153,6 @@ class Web3Service(object):
         except:
             traceback.print_exc()
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
-        else:
-            return None
         
     @staticmethod
     def get_stream_contract_by_chain(chain):
