@@ -121,7 +121,7 @@ class Web3Service(object):
             elif chain == chains['celo_testnet']:
                 return AjiraPayStreamConsts.CELO_TESTNET_RPC
             elif chain == chains['polygon_mainnet']:
-                return AjiraPayStreamConsts.POLYGON_MAINNET_WS_RPC
+                return AjiraPayStreamConsts.POLYGON_MAINNET_HTTP_RPC #POLYGON_MAINNET_WS_RPC
             elif chain == chains['polygon_mumbai']:
                 return AjiraPayStreamConsts.POLYGIN_MUMBAI_RPC
             elif chain == chains['linea_testnet']:
@@ -139,7 +139,7 @@ class Web3Service(object):
         rpc = Web3Service.get_rpc_by_chain(chain=int(chain))
         try:
             if rpc is not None:
-                if chain == chains['polygon_mainnet']:# or chain == chains['linea_mainnet']:
+                if chain == chains['ethereum_mainnet']:# or chain == chains['linea_mainnet']: polygon_mainnet
                     return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=600))
                 else:
                     return Web3(Web3.HTTPProvider(rpc))
