@@ -18,6 +18,8 @@ class GraphQLService(object):
                 return AjiraPayStreamConsts.POLYGON_MATIC_MAINNET_SUBGRAPH_ENDPOINT
             elif chain_id == AjiraPayStreamConsts.ARBITRUM_ONE_MAINNET_CHAIN_ID:
                 return AjiraPayStreamConsts.ARBITRUM_ONE_MAINNET_SUBGRAPH_ENDPOINT
+            elif chain_id == AjiraPayStreamConsts.BSC_MAINNET_CHAIN_ID:
+                return AjiraPayStreamConsts.BSC_MAINNET_SUBGRAPH_ENDPOINT
             else:
                 return None
         except:

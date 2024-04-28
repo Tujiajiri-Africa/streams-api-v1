@@ -68,6 +68,7 @@ class AjiraPayStreamConsts(object):
     LINEA_MAINNET_SUBGRAPH_ENDPOINT = "https://graph-query.linea.build/subgraphs/name/ajirapay-finance/ajirapay-linea-mainnet"
     POLYGON_MATIC_MAINNET_SUBGRAPH_ENDPOINT ='https://api.thegraph.com/subgraphs/name/tujiajiri-africa/ajirapay-polygon' 
     ARBITRUM_ONE_MAINNET_SUBGRAPH_ENDPOINT = 'https://api.thegraph.com/subgraphs/name/tujiajiri-africa/ajirapay-arbitrum'
+    BSC_MAINNET_SUBGRAPH_ENDPOINT = ""
 
     SLACK_WEBHOOK_URL = os.environ.get('SLACK_WEBHOOK_URL')
 
@@ -165,7 +166,7 @@ class AjiraPayStreamConsts(object):
     LINEA_MAINNET_STREAM_V2_CONTRACT_ADDRESS = "0xD2AA294B9A5097F4A09fd941eD0bE665bd85Eab2"
     POLYGON_POS_MAINNET_V2_STREAM_CONTRACT_ADDRESS = '0xe01f47646d1A30e829aeB4eDDa406A245E75C34B'
     ARBITRUM_ONE_STREAM_V2_CONTRACT_ADDRESS = '0x8749DD80580EAEd2fE38e3729030a6b1519591f7'
-
+    BCS_MAINNET_STREAM_V2_CONTRACT_ADDRESS = "0xC64263285867A40A1fE9121DB57ECddaa55cab06"
 
     #Chainlink Oracle Addresses
     CHAINLINK_ETH_MAINNET_USDT_USD_FEED_ADDRESS = '0x3E7d1eAB13ad0104d2750B8863b489D65364e32D'
