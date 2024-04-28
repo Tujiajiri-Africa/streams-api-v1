@@ -48,7 +48,8 @@ class AjiraPayStreamConsts(object):
         LINEA_TESTNET_CHAIN_ID,
         LINEA_MAINNET_CHAIN_ID,
         POLYGON_MAINNET_CHAIN_ID,
-        ARBITRUM_ONE_MAINNET_CHAIN_ID
+        ARBITRUM_ONE_MAINNET_CHAIN_ID,
+        BSC_MAINNET_CHAIN_ID
     ]
 
     SUPPORTED_PRICE_FEED_CHAINS = [
@@ -68,7 +69,7 @@ class AjiraPayStreamConsts(object):
     LINEA_MAINNET_SUBGRAPH_ENDPOINT = "https://graph-query.linea.build/subgraphs/name/ajirapay-finance/ajirapay-linea-mainnet"
     POLYGON_MATIC_MAINNET_SUBGRAPH_ENDPOINT ='https://api.thegraph.com/subgraphs/name/tujiajiri-africa/ajirapay-polygon' 
     ARBITRUM_ONE_MAINNET_SUBGRAPH_ENDPOINT = 'https://api.thegraph.com/subgraphs/name/tujiajiri-africa/ajirapay-arbitrum'
-    BSC_MAINNET_SUBGRAPH_ENDPOINT = ""
+    BSC_MAINNET_SUBGRAPH_ENDPOINT = "https://api.studio.thegraph.com/query/70054/ajirapay-bsc/v0.0.1" #"https://thegraph.com/studio/subgraph/ajirapay-bsc"
 
     SLACK_WEBHOOK_URL = os.environ.get('SLACK_WEBHOOK_URL')
 
