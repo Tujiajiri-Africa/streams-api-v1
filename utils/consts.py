@@ -66,7 +66,7 @@ class AjiraPayStreamConsts(object):
     ]
 
     LINEA_GOERLI_SUBGRAPH_ENDPOINT = 'https://graph-query.goerli.linea.build/subgraphs/name/tujiajiri-africa/ajirapay-linea-goerli'
-    LINEA_MAINNET_SUBGRAPH_ENDPOINT = "https://graph-query.linea.build/subgraphs/name/ajirapay-finance/ajirapay-linea-mainnet"
+    LINEA_MAINNET_SUBGRAPH_ENDPOINT = "https://api.studio.thegraph.com/query/70054/ajirapay-linea/v0.0.1" #"https://graph-query.linea.build/subgraphs/name/ajirapay-finance/ajirapay-linea-mainnet"
     POLYGON_MATIC_MAINNET_SUBGRAPH_ENDPOINT ='https://api.thegraph.com/subgraphs/name/tujiajiri-africa/ajirapay-polygon' 
     ARBITRUM_ONE_MAINNET_SUBGRAPH_ENDPOINT = 'https://api.thegraph.com/subgraphs/name/tujiajiri-africa/ajirapay-arbitrum'
     BSC_MAINNET_SUBGRAPH_ENDPOINT = "https://api.studio.thegraph.com/query/70054/ajirapay-bsc/v0.0.1" #"https://thegraph.com/studio/subgraph/ajirapay-bsc"
