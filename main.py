@@ -18,6 +18,7 @@ from jwt.exceptions import ExpiredSignatureError
 import requests
 from services.graphql_service import GraphQLService
 from services.wallet_service.main import WalletService
+from bitcoinlib.wallets import wallet_exists, WalletError
 
 app = Flask(__name__)
 
@@ -1710,7 +1711,53 @@ def fetch_asset_price():
 def generate_new_ethereum_wallet():
     address, private_key = wallet_service.generate_ethereum_wallet()
     return jsonify({
-        'address': address,
-        'private_key': private_key,
-        'address_type': "Ethereum"
+        'status': True,
+        'message': 'Success',
+        'status_code': 200,
+        'data': {
+            'address': address,
+            'private_key': private_key,
+            'address_type': "ethereum"
+        }
     })
+
+@app.route('/api/wallet/bitcoin/generate', methods=['GET'])
+def generate_new_bitcoin_wallet():
+    wallet_name = request.args.get('name')
+    if wallet_name is not None:
+        try:
+            if(wallet_exists(wallet_name)):
+                return jsonify({
+                    'message': 'Wallet exists',
+                    'data': None,
+                    'status': False,
+                    'status_code': 400
+                })
+            
+            address, private_key = wallet_service.generate_bitcoin_wallet(wallet_name)
+
+            return jsonify({
+                'status': True,
+                'message': 'success',
+                'status_code': 200,
+                'data': {
+                    'address': address,
+                    'private_key': private_key,
+                    'address_type': "bitcoin"
+                }
+        })
+        except:
+            return jsonify({
+                'status': False,
+                'message': 'Error, wallet not generated',
+                'status_code': 500,
+                'data': None
+            })
+    else:
+        return jsonify({
+            'status': False,
+            'message': "Error, wallet name not provided",
+            'status_code': 400,
+            'data': None
+    })
+
