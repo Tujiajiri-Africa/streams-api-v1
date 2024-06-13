@@ -7,3 +7,4 @@ requests==2.27.1
 PyMySQL==1.0.2
 pyjwt==2.4.0
 Werkzeug==2.3.7
+bitcoinlib==0.6.15
