@@ -17,6 +17,7 @@ import jwt
 from jwt.exceptions import ExpiredSignatureError
 import requests
 from services.graphql_service import GraphQLService
+from services.wallet_service.main import WalletService
 
 app = Flask(__name__)
 
@@ -26,6 +27,7 @@ logger_service = LoggerService()
 db_service = DbService()
 web3_service = Web3Service()
 graphql_service = GraphQLService()
+wallet_service = WalletService()
 
 headers = [
     'Access-Control-Allow-Headers',
