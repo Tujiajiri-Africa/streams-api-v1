@@ -1708,7 +1708,7 @@ def fetch_asset_price():
     
 @app.route('/api/wallet/ethereum/generate', methods=['GET'])
 def generate_new_ethereum_wallet():
-    address, private_key = wallet_service.generate_etherem_wallet()
+    address, private_key = wallet_service.generate_ethereum_wallet()
     return jsonify({
         'address': address,
         'private_key': private_key,
