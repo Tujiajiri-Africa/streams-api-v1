@@ -464,7 +464,7 @@ class Web3Service(object):
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())#use discord instead
 
     @staticmethod
-    def get_payment_esrow_contract_by_chain(chain_id):
+    def get_payment_escrow_contract_by_chain(chain_id):
         try:
             web3_service = Web3Service.get_web3_service_by_chain(chain=chain_id)
             if web3_service is not None:

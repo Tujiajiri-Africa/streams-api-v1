@@ -1764,15 +1764,73 @@ def generate_new_bitcoin_wallet():
             'data': None
     })
 
-@app.route('/api/v1/wallet/crypto_balance', methods=['GET'])
+@app.route('/api/v1/wallet/asset_balance', methods=['GET'])
 def get_crypto_asset_balance():
+    asset_address = request.args.get('asset_address')
+    user_address = request.args.get('user_address')
+    chain_id = request.args.get('chain')
+    formated_balance = 0
+
     try:
-        pass
+        if int(chain_id) not in AjiraPayStreamConsts.ACTIVELY_SUPPORTED_CHAINS:
+            return jsonify({
+                'status': False,
+                'status_code': 400,
+                'data': None,
+                'message': 'Chain not supported'
+            })
+            
+        if asset_address not in AjiraPayStreamConsts.SUPPORTED_ON_OFF_ASSETS_BY_ADDRESS:
+            return jsonify({
+                'status': False,
+                'status_code': 400,
+                'data': None,
+                'message': 'Asset not supported'
+            })
+        
+        if user_address is None:
+            return jsonify({
+                'status': False,
+                'status_code': 400,
+                'data': None,
+                'message': 'User address not specified'
+            })
+        
+        escrow_contract = web3_service.get_payment_escrow_contract_by_chain(chain_id=int(chain_id))
+        if escrow_contract is None:
+            return jsonify({
+                'status': False,
+                'message': "Error, could not fetch contrat",
+                'status_code': 400,
+                'data': 0    
+            })
+
+        user_balance = escrow_contract.functions.getUserCUSDBalance(
+            Web3.to_checksum_address(user_address)
+        ).call()
+
+        if user_balance is not None:
+            formated_balance = user_balance / (10 ** AjiraPayStreamConsts.cUSD_TOKEN_DECIMALS)
+            
+        else:
+            return jsonify({
+                'status': False,
+                'message': "Error, could not fetch asset balance",
+                'status_code': 400,
+                'data': 0   
+        })
+        return jsonify({
+            'status': True,
+            'message': "Success",
+            'status_code': 200,
+            'data': format(formated_balance, ".2f")
+        })
 
     except:
         return jsonify({
             'status': False,
-            'message': "Error, wallet name not provided",
+            'message': "Error, somethign went wrong fetching user asset balance",
             'status_code': 400,
             'data': None
     })
+
