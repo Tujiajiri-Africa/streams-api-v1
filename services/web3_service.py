@@ -1,5 +1,7 @@
 from py_singleton import singleton
+
 from web3 import Web3
+from web3.middleware import construct_sign_and_send_raw_middleware, geth_poa_middleware
 from utils.consts import AjiraPayStreamConsts
 
 from artifacts.abis.kava_stream_testnet import kava_testnet_stream_abi
@@ -50,6 +52,8 @@ from artifacts.abis.erc20_abi import erc20_contract_abi
 #Oracle ABIs
 from artifacts.abis.oracles.mainnet_usdt_usd_priceFeed import chainlink_eth_mainnet_usdt_usd_price_feed_abi
 from artifacts.abis.on_off_ramp.celo_mainnet_payment_escrow_abi import celo_on_and_off_ramps_payment_escrow_contract_abi
+
+from flask import jsonify
 
 import traceback
 from services.logger_service import LoggerService
@@ -120,7 +124,7 @@ class Web3Service(object):
             elif chain == chains['avalanche_testnet']:
                 return AjiraPayStreamConsts.AVALANCHE_TESTNET_RPC
             elif chain == chains['celo_mainnet']:
-                return AjiraPayStreamConsts.CELO_MAINNET_RPC
+                return AjiraPayStreamConsts.CELO_HTTP_PROVIDER #CELO_MAINNET_RPC
             elif chain == chains['celo_testnet']:
                 return AjiraPayStreamConsts.CELO_TESTNET_WEBSOCKET_RCP
             elif chain == chains['polygon_mainnet']:
@@ -143,7 +147,11 @@ class Web3Service(object):
         try:
             if rpc is not None:
                 if chain == chains['celo_mainnet'] or chain == chains['celo_testnet']:# or chain == chains['linea_mainnet']: polygon_mainnet chains['ethereum_mainnet'] or chain == 
-                    return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=600))
+                    #return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=600))
+                    w3 = Web3(Web3.HTTPProvider(rpc))
+                    w3.middleware_onion.inject(geth_poa_middleware, layer=0)
+                    return w3
+                
                 return Web3(Web3.HTTPProvider(rpc))
             else:
                 print("NO RPC DETECTED")
@@ -480,3 +488,88 @@ class Web3Service(object):
             traceback.print_exc()
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())#use discord instead    
 
+
+    @staticmethod
+    def execute_asset_purchase(chain_id, asset_address, user_address, amount):
+        decimals = 0
+        asset_symbol = None
+        asset_name = None
+        try:
+            web3_service = Web3Service.get_web3_service_by_chain(chain_id)
+            if web3_service is None:
+                return jsonify({
+                    'status': False,
+                    'status_code': 400,
+                    'message': "Error! could not fetch web3",
+                    "data": None
+                })
+            
+            escrow_contract = Web3Service.get_payment_escrow_contract_by_chain(chain_id=int(chain_id))
+            if escrow_contract is None:
+                return jsonify({
+                    'status': False,
+                    'status_code': 400,
+                    'message': "Error! could not fetch escrow contract",
+                    "data": None
+                })
+            
+            #acct = web3_service.eth.account.from_key(AjiraPayStreamConsts.ESCROW_ADMIN_ACCOUNT_INFO['private_key'])
+            #web3_service.middleware_onion.add(construct_sign_and_send_raw_middleware(acct))
+            #web3_service.eth.default_account = acct.address
+
+            #build transaction
+            purchase_tx = escrow_contract.functions.executeERC20Payment(
+                web3_service.to_checksum_address(asset_address),
+                web3_service.to_checksum_address(user_address),
+                int(amount)
+            ).build_transaction({
+                'from': AjiraPayStreamConsts.ESCROW_ADMIN_ACCOUNT_INFO['address'],
+                'nonce': web3_service.to_hex(
+                    web3_service.eth.get_transaction_count(
+                        web3_service.to_checksum_address(AjiraPayStreamConsts.ESCROW_ADMIN_ACCOUNT_INFO['address'])
+                ))
+            })
+
+            #tx_create = web3_service.eth.send_transaction(purchase_tx)
+
+            #sign transaction
+            tx_create = web3_service.eth.account.sign_transaction(purchase_tx, AjiraPayStreamConsts.ESCROW_ADMIN_ACCOUNT_INFO['private_key'])
+    
+            #Send tx and wait for receipt
+            tx_hash = web3_service.eth.send_raw_transaction(tx_create.rawTransaction)
+            tx_receipt = web3_service.eth.wait_for_transaction_receipt(tx_hash)
+            #print(f'Tx successful with hash: { tx_receipt.transactionHash.hex() }')
+            
+            token_info = Web3Service.get_token_info(
+                chain=int(chain_id), 
+                token_address=web3_service.to_checksum_address(asset_address)
+            )
+
+            if token_info is not None:
+                decimals = token_info['decimals']
+                _amount = int(amount) / ( 10 ** decimals) if decimals is not None else int(amount)
+                asset_symbol = token_info['symbol']
+                asset_name = token_info['name']
+
+            return jsonify({
+                'status': True,
+                'status_code': 200,
+                'message': "Success",
+                'data': {
+                    'asset_symbol': asset_symbol,
+                    'asset_name': asset_name,
+                    'amount': _amount,
+                    'asset_decimals': decimals,
+                    'tx_hash': tx_receipt.transactionHash.hex()
+                    },
+                })
+        
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            return jsonify({
+                'status': False,
+                'status_code': 500,
+                'message': "Error! Something went wrong completeing purchase",
+                "data": None
+        })

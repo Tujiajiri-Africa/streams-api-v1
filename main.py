@@ -1830,7 +1830,56 @@ def get_crypto_asset_balance():
         return jsonify({
             'status': False,
             'message': "Error, somethign went wrong fetching user asset balance",
-            'status_code': 400,
+            'status_code': 500,
+            'data': None
+    })
+
+@app.route('/api/v1/payments/execute', methods=['POST', 'GET'])
+def execute_asset_purchase():
+    try:
+        chain_id = request.args.get('chain')
+        recipient_address = request.args.get('recipient_address')
+        asset_address = request.args.get('asset_address')
+        amount = request.args.get("amount")
+
+        if chain_id is None:
+            return jsonify({
+                'status': False,
+                'message': "Error, Chain ID not provided",
+                'status_code': 400,
+                'data': None
+            })
+        if recipient_address is None:
+            return jsonify({
+                'status': False,
+                'message': "Error, recipient address not provided",
+                'status_code': 400,
+                'data': None
+            })
+
+        if asset_address is None:
+            return jsonify({
+                'status': False,
+                'message': "Error, asset address not provided",
+                'status_code': 400,
+                'data': None
+            })
+        
+        if amount is None:
+            return jsonify({
+                'status': False,
+                'message': "Error, amount is not provided",
+                'status_code': 400,
+                'data': None
+            })
+        
+        return web3_service.execute_asset_purchase(chain_id, asset_address, recipient_address, amount)
+        
+    except:
+        return jsonify({
+            'status': False,
+            'message': "Error, something went wrong executing purchase",
+            'status_code': 500,
             'data': None
     })
 

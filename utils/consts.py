@@ -100,6 +100,14 @@ class AjiraPayStreamConsts(object):
         USDT_ASSET_ADDRESS_ON_CELO_MAINNET
     ]
 
+    ESCROW_FUND_MANAGER_KEY = os.environ.get('ESCROW_FUND_MANAGER_KEY')
+    ESCROW_FUND_MANAGER_ADDRESS = os.environ.get('ESCROW_FUND_MANAGER_ADDRESS')
+
+    ESCROW_ADMIN_ACCOUNT_INFO = {
+        'private_key': ESCROW_FUND_MANAGER_KEY,
+        'address': ESCROW_FUND_MANAGER_ADDRESS
+    }
+
     LINEA_GOERLI_SUBGRAPH_ENDPOINT = 'https://graph-query.goerli.linea.build/subgraphs/name/tujiajiri-africa/ajirapay-linea-goerli'
     LINEA_MAINNET_SUBGRAPH_ENDPOINT = "https://api.studio.thegraph.com/query/70054/ajirapay-linea/v0.0.1" #"https://graph-query.linea.build/subgraphs/name/ajirapay-finance/ajirapay-linea-mainnet"
     POLYGON_MATIC_MAINNET_SUBGRAPH_ENDPOINT ='https://api.thegraph.com/subgraphs/name/tujiajiri-africa/ajirapay-polygon' 
@@ -115,7 +123,7 @@ class AjiraPayStreamConsts(object):
     ARBITRUM_GOERLI_RPC = os.environ.get('ARBITRUM_GOERLI_RPC')
 
     CELO_MAINNET_RPC = os.environ.get('CELO_MAINNET_WEBSOCKET_RPC', 'wss://forno.celo.org/ws')#"https://api.tatum.io/v3/blockchain/node/celo-mainnet" #"wss://forno.celo.org/ws"#"https://rpc.ankr.com/celo" #
-    CELO_HTTP_PROVIDER = os.environ.get('CELO_HTTP_PROVIDER')
+    CELO_HTTP_PROVIDER = os.environ.get('CELO_HTTP_PROVIDER', 'https://api.tatum.io/v3/blockchain/node/celo-mainnet')
 
     CELO_TESTNET_WEBSOCKET_RCP = os.environ.get("CELO_TESTNET_WEBSOCKET_RCP", "wss://alfajores-forno.celo-testnet.org/ws")
     CELO_TESTNET_HTTP_RPC = os.environ.get("CELO_TESTNET_HTTP_RPC", "https://alfajores-forno.celo-testnet.org")
