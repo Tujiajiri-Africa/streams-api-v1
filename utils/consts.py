@@ -54,7 +54,8 @@ class AjiraPayStreamConsts(object):
 
     SUPPORTED_PRICE_FEED_CHAINS = [
         ETHEREUM_MAINNET_CHAIN_ID,
-        CELO_TESTNET_CHAIN_ID
+        CELO_TESTNET_CHAIN_ID,
+        CELO_MAINNET_CHAIN_ID
     ]
     
     SUPPORTED_ORACLE_ASSETS = [
