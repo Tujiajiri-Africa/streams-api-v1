@@ -121,7 +121,7 @@ class Web3Service(object):
             elif chain == chains['celo_mainnet']:
                 return AjiraPayStreamConsts.CELO_MAINNET_RPC
             elif chain == chains['celo_testnet']:
-                return AjiraPayStreamConsts.CELO_TESTNET_RPC
+                return AjiraPayStreamConsts.CELO_TESTNET_WEBSOCKET_RCP
             elif chain == chains['polygon_mainnet']:
                 return AjiraPayStreamConsts.POLYGON_MAINNET_HTTP_RPC #POLYGON_MAINNET_WS_RPC
             elif chain == chains['polygon_mumbai']:
@@ -141,10 +141,9 @@ class Web3Service(object):
         rpc = Web3Service.get_rpc_by_chain(chain=int(chain))
         try:
             if rpc is not None:
-                if chain == chains['ethereum_mainnet']:# or chain == chains['linea_mainnet']: polygon_mainnet
+                if chain == chains['celo_mainnet'] or chain == chains['celo_testnet']:# or chain == chains['linea_mainnet']: polygon_mainnet chains['ethereum_mainnet'] or chain == 
                     return Web3(Web3.WebsocketProvider(rpc, websocket_timeout=600))
-                else:
-                    return Web3(Web3.HTTPProvider(rpc))
+                return Web3(Web3.HTTPProvider(rpc))
             else:
                 print("NO RPC DETECTED")
                 return None
@@ -388,9 +387,63 @@ class Web3Service(object):
                     
                 elif base_asset == AjiraPayStreamConsts.ORACLE_CUSD_BASE_ASSET:
                     oracle_contract = web3_service.eth.contract(
-                        address=AjiraPayStreamConsts.ORACLE_CUSD_BASE_ASSET,
+                        address=AjiraPayStreamConsts.CHAINLINK_CELO_MAINNET_cUSD_USD_FEED_ADDRESS,
                         abi=cUSD_USD_celo_mainnet_price_feed_abi
                     )
+
+                elif base_asset == AjiraPayStreamConsts.ORACLE_CELO_CELO_MAINNET_ASSET:
+                    oracle_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CHAINLINK_CELO_MAINNET_CELO_USD_FEED_ADDRESS,
+                        abi=cUSD_USD_celo_mainnet_price_feed_abi
+                    )
+
+                elif base_asset == AjiraPayStreamConsts.ORACLE_CELO_BTC_MAINNET_ASSET:
+                    oracle_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CHAINLINK_CELO_MAINNET_BTC_USD_FEED_ADDRESS,
+                        abi=cUSD_USD_celo_mainnet_price_feed_abi
+                    )
+
+                elif base_asset == AjiraPayStreamConsts.ORACLE_CELO_USDT_MAINNET_ASSET:
+                    oracle_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CHAINLINK_CELO_MAINNET_USDT_USD_FEED_ADDRESS,
+                        abi=cUSD_USD_celo_mainnet_price_feed_abi
+                    )
+
+                elif base_asset == AjiraPayStreamConsts.ORACLE_CELO_USDC_MAINNET_ASSET:
+                    oracle_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CHAINLINK_CELO_MAINNET_USDC_USD_FEED_ADDRESS,
+                        abi=cUSD_USD_celo_mainnet_price_feed_abi
+                    )
+
+                elif base_asset == AjiraPayStreamConsts.ORACLE_CELO_ETH_MAINNET_ASSET:
+                    oracle_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CHAINLINK_CELO_MAINNET_ETH_USD_FEED_ADDRESS,
+                        abi=cUSD_USD_celo_mainnet_price_feed_abi
+                    )
+
+                elif base_asset == AjiraPayStreamConsts.ORACLE_CELO_ETH_MAINNET_ASSET and chain_id == chains['celo_testnet']:
+                    oracle_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CHAINLINK_CELO_TESTNET_ETH_USD_PRICE_FEED_ADDRESS,
+                        abi=cUSD_USD_celo_mainnet_price_feed_abi
+                    )    
+
+                elif base_asset == AjiraPayStreamConsts.ORACLE_CELO_USDC_MAINNET_ASSET and chain_id == chains['celo_testnet']:
+                    oracle_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CHAINLINK_CELO_TESTNET_USDC_USD_PRICE_FEED_ADDRESS,
+                        abi=cUSD_USD_celo_mainnet_price_feed_abi
+                    )   
+
+                elif base_asset == AjiraPayStreamConsts.ORACLE_CELO_USDT_MAINNET_ASSET and chain_id == chains['celo_testnet']:
+                    oracle_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CHAINLINK_CELO_TESTNET_USDT_USD_PRICE_FEED_ADDRESS,
+                        abi=cUSD_USD_celo_mainnet_price_feed_abi
+                    )     
+
+                elif base_asset == AjiraPayStreamConsts.ORACLE_CELO_BTC_MAINNET_ASSET and chain_id == chains['celo_testnet']:
+                    oracle_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CHAINLINK_CELO_TESTNET_BTC_USD_PRICE_FEED_ADDRESS,
+                        abi=cUSD_USD_celo_mainnet_price_feed_abi
+                    )      
                     #return oracle_contract
                 else:
                     oracle_contract = None
