@@ -1772,7 +1772,7 @@ def get_crypto_asset_balance():
     formated_balance = 0
 
     try:
-        if int(chain_id) not in AjiraPayStreamConsts.ACTIVELY_SUPPORTED_CHAINS:
+        if int(chain_id) not in AjiraPayStreamConsts.SUPPORTED_PRICE_FEED_CHAINS:
             return jsonify({
                 'status': False,
                 'status_code': 400,
@@ -1823,7 +1823,7 @@ def get_crypto_asset_balance():
             'status': True,
             'message': "Success",
             'status_code': 200,
-            'data': format(formated_balance, ".2f")
+            'data': format(formated_balance, ".4f")
         })
 
     except:
