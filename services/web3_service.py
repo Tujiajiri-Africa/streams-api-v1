@@ -49,6 +49,7 @@ from artifacts.abis.erc20_abi import erc20_contract_abi
 
 #Oracle ABIs
 from artifacts.abis.oracles.mainnet_usdt_usd_priceFeed import chainlink_eth_mainnet_usdt_usd_price_feed_abi
+from artifacts.abis.on_off_ramp.celo_mainnet_payment_escrow_abi import celo_on_and_off_ramps_payment_escrow_contract_abi
 
 import traceback
 from services.logger_service import LoggerService
@@ -461,3 +462,21 @@ class Web3Service(object):
         except:
             traceback.print_exc()
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())#use discord instead
+
+    @staticmethod
+    def get_payment_esrow_contract_by_chain(chain_id):
+        try:
+            web3_service = Web3Service.get_web3_service_by_chain(chain=chain_id)
+            if web3_service is not None:
+                escrow_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CELO_MAINNET_PAYMENTS_ESCROW_CONTRACT_ADDRESS,
+                        abi=celo_on_and_off_ramps_payment_escrow_contract_abi
+                )
+                
+                return escrow_contract
+            else:
+                return None
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())#use discord instead    
+

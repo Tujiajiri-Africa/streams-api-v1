@@ -1764,3 +1764,15 @@ def generate_new_bitcoin_wallet():
             'data': None
     })
 
+@app.route('/api/v1/wallet/crypto_balance', methods=['GET'])
+def get_crypto_asset_balance():
+    try:
+        pass
+
+    except:
+        return jsonify({
+            'status': False,
+            'message': "Error, wallet name not provided",
+            'status_code': 400,
+            'data': None
+    })
