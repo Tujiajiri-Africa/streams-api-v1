@@ -4,6 +4,7 @@ import secrets
 from eth_account import Account
 from bitcoinlib.wallets import Wallet
 from bitcoinlib.mnemonic import Mnemonic 
+from flask import Flask, request, jsonify
 
 @singleton
 class WalletService(object):
@@ -32,4 +33,29 @@ class WalletService(object):
     @staticmethod
     def generate_solana_wallet():
         pass
+
+    @staticmethod
+    def send_cusd_from_escrow(amount):
+        try:
+            amount = request.args.get['amount']
+            recipient = request.args.get['recipient'];
+            if amount is None:
+                return jsonify({
+                    'status' : False,
+                    'status_code': 400,
+                    'message': "Amount is missing",
+                    'data': ""
+                })
+            
+            if recipient is None:
+                return jsonify({
+                    'status' : False,
+                    'status_code': 400,
+                    'message': "Recipient address is missing",
+                    'data': ""
+                })
+        except:
+            pass
+
+
 
