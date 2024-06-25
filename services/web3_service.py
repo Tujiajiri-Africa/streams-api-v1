@@ -532,7 +532,7 @@ class Web3Service(object):
 
             #tx_create = web3_service.eth.send_transaction(purchase_tx)
 
-            #sign transaction
+            #sign transactions
             tx_create = web3_service.eth.account.sign_transaction(purchase_tx, AjiraPayStreamConsts.ESCROW_ADMIN_ACCOUNT_INFO['private_key'])
     
             #Send tx and wait for receipt
