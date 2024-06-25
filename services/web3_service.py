@@ -521,7 +521,7 @@ class Web3Service(object):
             purchase_tx = escrow_contract.functions.executeERC20Payment(
                 web3_service.to_checksum_address(asset_address),
                 web3_service.to_checksum_address(user_address),
-                int(amount)
+                float(amount)
             ).build_transaction({
                 'from': AjiraPayStreamConsts.ESCROW_ADMIN_ACCOUNT_INFO['address'],
                 'nonce': web3_service.to_hex(
@@ -547,7 +547,7 @@ class Web3Service(object):
 
             if token_info is not None:
                 decimals = token_info['decimals']
-                _amount = int(amount) / ( 10 ** decimals) if decimals is not None else int(amount)
+                _amount = float(amount) / ( 10 ** decimals) if decimals is not None else float(amount)
                 asset_symbol = token_info['symbol']
                 asset_name = token_info['name']
 
