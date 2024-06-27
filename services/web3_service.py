@@ -537,7 +537,7 @@ class Web3Service(object):
             #sign transactions
             tx_create = web3_service.eth.account.sign_transaction(purchase_tx, AjiraPayStreamConsts.ESCROW_ADMIN_ACCOUNT_INFO['private_key'])
     
-            #Send tx and wait for receipt
+            #Send tx and wait for receipt after execution
             tx_hash = web3_service.eth.send_raw_transaction(tx_create.rawTransaction)
             tx_receipt = web3_service.eth.wait_for_transaction_receipt(tx_hash)
             #print(f'Tx successful with hash: { tx_receipt.transactionHash.hex() }')
