@@ -521,8 +521,9 @@ class Web3Service(object):
             purchase_tx = escrow_contract.functions.executeERC20Payment(
                 web3_service.to_checksum_address(asset_address),
                 web3_service.to_checksum_address(user_address),
-                #web3_service.to_wei(amount, 'ether')
-                float(amount)
+                #amount
+                web3_service.to_wei(float(amount), 'ether')
+                #float(amount)
             ).build_transaction({
                 'from': AjiraPayStreamConsts.ESCROW_ADMIN_ACCOUNT_INFO['address'],
                 'nonce': web3_service.to_hex(
