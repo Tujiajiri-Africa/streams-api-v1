@@ -549,7 +549,7 @@ class Web3Service(object):
 
             if token_info is not None:
                 decimals = token_info['decimals']
-                _amount = web3_service.to_wei(amount, 'ether') #float(amount) / ( 10 ** decimals) if decimals is not None else float(amount)
+                _amount = web3_service.from_wei(amount, 'ether') #float(amount) / ( 10 ** decimals) if decimals is not None else float(amount)
                 asset_symbol = token_info['symbol']
                 asset_name = token_info['name']
 
