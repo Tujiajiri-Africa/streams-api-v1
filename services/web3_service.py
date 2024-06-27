@@ -549,7 +549,10 @@ class Web3Service(object):
 
             if token_info is not None:
                 decimals = token_info['decimals']
-                _amount = float(amount) / ( 10 ** decimals) if decimals is not None else float(amount)
+                if decimals is not None:
+                    _amount = float(float(amount) / ( 10 ** decimals)) #if decimals is not None else float(amount)
+                else:
+                    _amount = float(amount)
                 asset_symbol = token_info['symbol']
                 asset_name = token_info['name']
 
