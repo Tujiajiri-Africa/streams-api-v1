@@ -60,55 +60,61 @@ class MpesaService(object):
     
     @staticmethod
     def initiate_stk_push(amount, call_back_url, partyA):
-        access_token = getAccessToken()
-        api_url = "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
-        headers = {"Authorization": "Bearer %s" % access_token}
+        try:
+            access_token = getAccessToken()
+            api_url = "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
+            headers = {"Authorization": "Bearer %s" % access_token}
 
-        request = {
-            "BusinessShortCode": LipanaMpesaPpassword.Business_short_code,
-            "Password": LipanaMpesaPpassword.decode_password,
-            "Timestamp": LipanaMpesaPpassword.lipa_time,
-            "TransactionType": "CustomerPayBillOnline",
-            "Amount": amount,
-            "PartyA": partyA,
-            "PartyB": LipanaMpesaPpassword.Business_short_code,
-            "PhoneNumber": partyA,
-            "CallBackURL": call_back_url,
-            "AccountReference": "AjiraPay",
-            "TransactionDesc": "Payment test"
-        }
+            request = {
+                "BusinessShortCode": LipanaMpesaPpassword.Business_short_code,
+                "Password": LipanaMpesaPpassword.decode_password,
+                "Timestamp": LipanaMpesaPpassword.lipa_time,
+                "TransactionType": "CustomerPayBillOnline",
+                "Amount": amount,
+                "PartyA": partyA,
+                "PartyB": LipanaMpesaPpassword.Business_short_code,
+                "PhoneNumber": partyA,
+                "CallBackURL": call_back_url,
+                "AccountReference": "AjiraPay",
+                "TransactionDesc": "Payment test"
+            }
 
-        response = requests.post(api_url, json=request, headers=headers)
-        print(response.text)
+            response = requests.post(api_url, json=request, headers=headers)
+            print(response.text)
 
-        response_data = json.loads(response.text)
+            response_data = json.loads(response.text)
 
-        if response.status_code == 200:
-            merchant_request_id = response_data['MerchantRequestID']
-            checkout_request_id = response_data['CheckoutRequestID']
-            response_code = response_data['ResponseCode']
-            response_description = response_data['ResponseDescription']
-            customer_message = response_data['CustomerMessage']
+            if response.status_code == 200:
+                merchant_request_id = response_data['MerchantRequestID']
+                checkout_request_id = response_data['CheckoutRequestID']
+                response_code = response_data['ResponseCode']
+                response_description = response_data['ResponseDescription']
+                customer_message = response_data['CustomerMessage']
 
-            return jsonify({
-                'status': True,
-                'status_code': 200,
-                'message': 'Success',
-                'data': {
-                    'MerchantRequestID': merchant_request_id,
-                    'CheckoutRequestID' : checkout_request_id,
-                    'ResponseCode': response_code,
-                    'ResponseDescription': response_description,
-                    'CustomerMessage': customer_message
-                }
-            })
-        
-        else:
+                return jsonify({
+                    'status': True,
+                    'status_code': 200,
+                    'message': 'Success',
+                    'data': {
+                        'MerchantRequestID': merchant_request_id,
+                        'CheckoutRequestID' : checkout_request_id,
+                        'ResponseCode': response_code,
+                        'ResponseDescription': response_description,
+                        'CustomerMessage': customer_message
+                    }
+                })
+            
+            else:
+                return jsonify({
+                    'status': False,
+                    'status_code': 500,
+                    'message': 'Failed to process request',
+                    'data': None
+                })
+        except:
             return jsonify({
                 'status': False,
+                'message': 'Error: Something went wrong initiating mpesa deposit from API',
                 'status_code': 500,
-                'message': 'Failed to process request',
                 'data': None
-            })
-        # print(response.text)
-        # return 'Success'
+            }) 

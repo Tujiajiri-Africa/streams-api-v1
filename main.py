@@ -1921,7 +1921,25 @@ def get_access_token():
     except:
         return jsonify({
             'status': False,
-            'message': 'Error: Missing consumer key',
+            'message': 'Error: Something went wrong',
             'status_code': 500,
             'data': None
         })  
+
+@app.route('/api/v1/mpesa/stkpush', methods=['POST'])
+def initiate_mpesa_stkupush_deposit():
+    try:
+        request_data = request.get_json()
+        call_back_url = request_data['call_back_url']
+        amount = request_data['amount']
+        partyA = request_data['partyA']
+        
+        return mpesa_service.initiate_stk_push(amount,call_back_url,partyA)
+    
+    except:
+        return jsonify({
+            'status': False,
+            'message': 'Error: Something went wrong initiating mpesa deposit',
+            'status_code': 500,
+            'data': None
+        }) 
