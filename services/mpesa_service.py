@@ -146,6 +146,8 @@ class MpesaService(object):
         endpoint = "https://api.ajirapay.finance/api/v1/payments/deposits/stk-callback-api"
 
         if result_code == 0:
+            print(data)
+
             data = {
                 'data': {
                     'MerchantRequestID': merchant_request_id,
@@ -178,6 +180,8 @@ class MpesaService(object):
             })
         
         if result_code == 1032:
+            print(data)
+            
             data = {
                 'data': {
                     'MerchantRequestID': merchant_request_id,
