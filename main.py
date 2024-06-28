@@ -18,6 +18,7 @@ from jwt.exceptions import ExpiredSignatureError
 import requests
 from services.graphql_service import GraphQLService
 from services.wallet_service.main import WalletService
+from services.mpesa_service import MpesaService
 from bitcoinlib.wallets import wallet_exists, WalletError
 
 app = Flask(__name__)
@@ -29,6 +30,7 @@ db_service = DbService()
 web3_service = Web3Service()
 graphql_service = GraphQLService()
 wallet_service = WalletService()
+mpesa_service = MpesaService()
 
 headers = [
     'Access-Control-Allow-Headers',
@@ -1883,3 +1885,33 @@ def execute_asset_purchase():
             'data': None
     })
 
+@app.route('/api/v1/mpesa/access_token', methods=['POST'])
+def get_access_token():
+    try:
+        consumer_key = request.form['consumer_key']
+        consumer_secret = request.form['consumer_secret']
+
+        if consumer_key is None:
+            return jsonify({
+                'status': False,
+                'message': 'Error: Missing consumer key',
+                'status_code': 400,
+                'data': None
+            })
+        
+        if consumer_secret is None:
+            return jsonify({
+                'status': False,
+                'message': 'Error: Missing consumer secret',
+                'status_code': 400,
+                'data': None
+            }) 
+        
+        return mpesa_service.get_access_token(consumer_key, consumer_secret)
+    except:
+        return jsonify({
+            'status': False,
+            'message': 'Error: Missing consumer key',
+            'status_code': 500,
+            'data': None
+        })  
