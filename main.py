@@ -1889,8 +1889,9 @@ def execute_asset_purchase():
 def get_access_token():
     try:
         if request.method == 'POST':
-            consumer_key = request.form['consumer_key']
-            consumer_secret = request.form['consumer_secret']
+            request_data = request.get_json();
+            consumer_key = request_data['consumer_key']
+            consumer_secret = request_data['consumer_secret']
 
             if consumer_key is None:
                 return jsonify({
