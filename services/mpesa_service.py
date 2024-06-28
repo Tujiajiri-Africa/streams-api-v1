@@ -125,3 +125,53 @@ class MpesaService(object):
                 'status_code': 500,
                 'data': None
             }) 
+
+    @staticmethod
+    def process_stk_callback(request):
+        stk_callback_response = json.loads(request.body)
+        log_file = "Mpesastkresponse.json"
+        with open(log_file, "a") as log:
+            json.dump(stk_callback_response, log)
+        
+        merchant_request_id = stk_callback_response['Body']['stkCallback']['MerchantRequestID']
+        checkout_request_id = stk_callback_response['Body']['stkCallback']['CheckoutRequestID']
+        result_code = stk_callback_response['Body']['stkCallback']['ResultCode']
+        result_desc = stk_callback_response['Body']['stkCallback']['ResultDesc']
+        amount = stk_callback_response['Body']['stkCallback']['CallbackMetadata']['Item'][0]['Value']
+        transaction_id = stk_callback_response['Body']['stkCallback']['CallbackMetadata']['Item'][1]['Value']
+        transaction_date = stk_callback_response['Body']['stkCallback']['CallbackMetadata']['Item'][3]['Value']
+        user_phone_number = stk_callback_response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value']
+        
+        if result_code == 0:
+            return jsonify({
+                'status': True,
+                'status_code': 200,
+                'message': 'Success',
+                'data': {
+                    'MerchantRequestID': merchant_request_id,
+                    'CheckoutRequestID': checkout_request_id,
+                    'ResultCode': result_code,
+                    'ResultDesc': result_desc,
+                    'Amount': amount,
+                    'MpesaReceiptNumber': transaction_id,
+                    'TransactionDate': transaction_date,
+                    'PhoneNumber': user_phone_number
+                }
+            })
+        
+        if result_code == 1032:
+            return jsonify({
+                'status': False,
+                'status_code': 400,
+                'message': 'Deposit transaction failed',
+                'data': {
+                    'MerchantRequestID': merchant_request_id,
+                    'CheckoutRequestID': checkout_request_id,
+                    'ResultCode': result_code,
+                    'ResultDesc': result_desc,
+                    'Amount': None,
+                    'MpesaReceiptNumber': None,
+                    'TransactionDate': None,
+                    'PhoneNumber': None
+                }
+            })

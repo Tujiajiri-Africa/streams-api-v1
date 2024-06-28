@@ -1929,12 +1929,26 @@ def get_access_token():
 @app.route('/api/v1/mpesa/stkpush', methods=['POST'])
 def initiate_mpesa_stkupush_deposit():
     try:
+        call_back_url_local = 'https://stream-api-service.ajirapay.finance/api/v1/payments/stk/callback'
         request_data = request.get_json()
         call_back_url = request_data['call_back_url']
         amount = request_data['amount']
         partyA = request_data['partyA']
         
-        return mpesa_service.initiate_stk_push(amount,call_back_url,partyA)
+        return mpesa_service.initiate_stk_push(amount,call_back_url_local,partyA)
+    
+    except:
+        return jsonify({
+            'status': False,
+            'message': 'Error: Something went wrong initiating mpesa deposit',
+            'status_code': 500,
+            'data': None
+        }) 
+
+@app.route('/api/v1/payments/stk/callback', methods=['POST'])
+def initiate_mpesa_stkupush_deposit():
+    try:        
+        return mpesa_service.process_stk_callback(request)
     
     except:
         return jsonify({
