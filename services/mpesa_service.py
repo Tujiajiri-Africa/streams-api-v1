@@ -65,14 +65,18 @@ class MpesaService(object):
             api_url = "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
             headers = {"Authorization": "Bearer %s" % access_token}
 
+            BusinessShortCode = LipanaMpesaPpassword.Business_short_code
+            Password = LipanaMpesaPpassword.decode_password
+            Timestamp = LipanaMpesaPpassword.lipa_time
+
             request = {
-                "BusinessShortCode": LipanaMpesaPpassword.Business_short_code,
-                "Password": LipanaMpesaPpassword.decode_password,
-                "Timestamp": LipanaMpesaPpassword.lipa_time,
+                "BusinessShortCode": BusinessShortCode,
+                "Password": Password,
+                "Timestamp": Timestamp,
                 "TransactionType": "CustomerPayBillOnline",
                 "Amount": amount,
                 "PartyA": partyA,
-                "PartyB": LipanaMpesaPpassword.Business_short_code,
+                "PartyB": BusinessShortCode,
                 "PhoneNumber": partyA,
                 "CallBackURL": call_back_url,
                 "AccountReference": "AjiraPay",
@@ -100,7 +104,10 @@ class MpesaService(object):
                         'CheckoutRequestID' : checkout_request_id,
                         'ResponseCode': response_code,
                         'ResponseDescription': response_description,
-                        'CustomerMessage': customer_message
+                        'CustomerMessage': customer_message,
+                        'Timestamp': Timestamp,
+                        'BusinessShortCode': BusinessShortCode,
+                        'Password': Password
                     }
                 })
             
