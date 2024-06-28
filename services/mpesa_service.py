@@ -189,7 +189,9 @@ class MpesaService(object):
                     'TransactionDate': None,
                     'PhoneNumber': None
                 }
-        }
+            }
+
+            requests.post(endpoint, json=data, headers=headers)
                         
             return jsonify({
                 'status': False,
