@@ -1888,26 +1888,35 @@ def execute_asset_purchase():
 @app.route('/api/v1/mpesa/access_token', methods=['POST'])
 def get_access_token():
     try:
-        consumer_key = request.form['consumer_key']
-        consumer_secret = request.form['consumer_secret']
+        if request.method == 'POST':
+            consumer_key = request.form['consumer_key']
+            consumer_secret = request.form['consumer_secret']
 
-        if consumer_key is None:
+            if consumer_key is None:
+                return jsonify({
+                    'status': False,
+                    'message': 'Error: Missing consumer key',
+                    'status_code': 400,
+                    'data': None
+                })
+            
+            if consumer_secret is None:
+                return jsonify({
+                    'status': False,
+                    'message': 'Error: Missing consumer secret',
+                    'status_code': 400,
+                    'data': None
+                }) 
+            
+            return mpesa_service.get_access_token(consumer_key, consumer_secret)
+        else:
             return jsonify({
                 'status': False,
-                'message': 'Error: Missing consumer key',
-                'status_code': 400,
-                'data': None
-            })
-        
-        if consumer_secret is None:
-            return jsonify({
-                'status': False,
-                'message': 'Error: Missing consumer secret',
+                'message': 'Error: Method not allowed',
                 'status_code': 400,
                 'data': None
             }) 
-        
-        return mpesa_service.get_access_token(consumer_key, consumer_secret)
+            
     except:
         return jsonify({
             'status': False,
