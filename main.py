@@ -1935,7 +1935,7 @@ def initiate_mpesa_stkupush_deposit():
         amount = request_data['amount']
         partyA = request_data['partyA']
         
-        return mpesa_service.initiate_stk_push(amount,call_back_url,partyA)
+        return mpesa_service.initiate_stk_push(amount,call_back_url_local,partyA)
     
     except:
         return jsonify({
@@ -1946,7 +1946,7 @@ def initiate_mpesa_stkupush_deposit():
         }) 
 
 @app.route('/api/v1/payments/stk/callback', methods=['POST'])
-def initiate_mpesa_stkupush_deposit():
+def listen_to_stk_callback():
     try:        
         return mpesa_service.process_stk_callback(request)
     
