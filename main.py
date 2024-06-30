@@ -1836,13 +1836,15 @@ def get_crypto_asset_balance():
             'data': None
     })
 
-@app.route('/api/v1/payments/execute', methods=['POST', 'GET'])
+@app.route('/api/v1/payments/execute', methods=['POST'])
 def execute_asset_purchase():
     try:
-        chain_id = request.args.get('chain')
-        recipient_address = request.args.get('recipient_address')
-        asset_address = request.args.get('asset_address')
-        amount = request.args.get("amount")
+        request_data = request.get_json();
+
+        chain_id = request_data['chain']
+        recipient_address = request_data['recipient_address']
+        asset_address = request_data['asset_address']
+        amount = request_data['amount']
 
         if chain_id is None:
             return jsonify({
