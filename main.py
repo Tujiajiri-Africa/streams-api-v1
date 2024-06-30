@@ -1839,45 +1839,54 @@ def get_crypto_asset_balance():
 @app.route('/api/v1/payments/execute', methods=['POST'])
 def execute_asset_purchase():
     try:
-        request_data = request.get_json();
+        if request.method == "POST":
+            request_data = request.get_json();
 
-        chain_id = request_data['chain']
-        recipient_address = request_data['recipient_address']
-        asset_address = request_data['asset_address']
-        amount = request_data['amount']
+            chain_id = request_data['chain']
+            recipient_address = request_data['recipient_address']
+            asset_address = request_data['asset_address']
+            amount = request_data['amount']
 
-        if chain_id is None:
-            return jsonify({
-                'status': False,
-                'message': "Error, Chain ID not provided",
-                'status_code': 400,
-                'data': None
-            })
-        if recipient_address is None:
-            return jsonify({
-                'status': False,
-                'message': "Error, recipient address not provided",
-                'status_code': 400,
-                'data': None
-            })
+            if chain_id is None:
+                return jsonify({
+                    'status': False,
+                    'message': "Error, Chain ID not provided",
+                    'status_code': 400,
+                    'data': None
+                })
+            if recipient_address is None:
+                return jsonify({
+                    'status': False,
+                    'message': "Error, recipient address not provided",
+                    'status_code': 400,
+                    'data': None
+                })
 
-        if asset_address is None:
-            return jsonify({
-                'status': False,
-                'message': "Error, asset address not provided",
-                'status_code': 400,
-                'data': None
-            })
+            if asset_address is None:
+                return jsonify({
+                    'status': False,
+                    'message': "Error, asset address not provided",
+                    'status_code': 400,
+                    'data': None
+                })
+            
+            if amount is None:
+                return jsonify({
+                    'status': False,
+                    'message': "Error, amount is not provided",
+                    'status_code': 400,
+                    'data': None
+                })
+            
+            return web3_service.execute_asset_purchase(chain_id, asset_address, recipient_address, amount)
         
-        if amount is None:
+        else:
             return jsonify({
                 'status': False,
-                'message': "Error, amount is not provided",
+                'message': "Error, method not allowed",
                 'status_code': 400,
                 'data': None
             })
-        
-        return web3_service.execute_asset_purchase(chain_id, asset_address, recipient_address, amount)
         
     except:
         return jsonify({
