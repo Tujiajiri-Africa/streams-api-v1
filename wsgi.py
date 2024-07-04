@@ -1,5 +1,5 @@
-from main import app, handle_contract_events
-from multiprocessing import Process, Value
+from main import app #handle_contract_events
+#from multiprocessing import Process, Value
 #--preload gunicorn
 if __name__ =='__main__':
     #p = Process(target=handle_contract_events)

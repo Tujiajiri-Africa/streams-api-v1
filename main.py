@@ -19,6 +19,7 @@ import requests
 from services.graphql_service import GraphQLService
 from services.wallet_service.main import WalletService
 from services.mpesa_service import MpesaService
+from services.api_service.api_service import ApiService
 from bitcoinlib.wallets import wallet_exists, WalletError
 
 app = Flask(__name__)
@@ -31,6 +32,7 @@ web3_service = Web3Service()
 graphql_service = GraphQLService()
 wallet_service = WalletService()
 mpesa_service = MpesaService()
+api_service = ApiService()
 
 headers = [
     'Access-Control-Allow-Headers',
@@ -1969,3 +1971,19 @@ def listen_to_stk_callback():
             'status_code': 500,
             'data': None
         }) 
+    
+@app.route('/api/v1/brn/circulating_supply', methods=['GET']) 
+def fetch_brn_circulating_supply():
+    try:
+        circulating_supply = api_service.get_circulating_supply()
+        if circulating_supply is not None:
+            return jsonify(circulating_supply)
+        else:
+            return None
+    except:
+        logger_service.send_error_message_to_slack('@everyone '+ traceback.format_exc())
+        return jsonify({
+            'status': False,
+            'message': 'Service error',
+            'data': None
+        })
