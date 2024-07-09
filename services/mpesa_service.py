@@ -13,17 +13,20 @@ import os
 class MpesaC2bCredential:
     consumer_key = os.environ.get('MPESA_CONSUMER_KEY')
     consumer_secret = os.environ.get('MPESA_CONSUMER_SECRET')
-    api_URL = 'https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials'
     business_short_code = os.environ.get('MPESA_BUSINESS_SHORT_CODE');
     pass_key = os.environ.get('MPESA_PASS_KEY')
 
+class MpesaApiUrl:
+    stk_push_api_URL = "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
+    authentication_api_URL = 'https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials'
+
 class MpesaAccessToken:
-    response = requests.get(MpesaC2bCredential.api_URL,
+    response = requests.get(MpesaApiUrl.authentication_api_URL,
                      auth=HTTPBasicAuth(MpesaC2bCredential.consumer_key, MpesaC2bCredential.consumer_secret))
     mpesa_access_token = json.loads(response.text)
     validated_mpesa_access_token = mpesa_access_token['access_token']
 
-class LipanaMpesaPpassword:
+class LipaNaMpesaPassword:
     lipa_time = datetime.now().strftime('%Y%m%d%H%M%S')
     Business_short_code = MpesaC2bCredential.business_short_code
     OffSetValue = '0'
@@ -34,8 +37,8 @@ class LipanaMpesaPpassword:
     online_password = base64.b64encode(data_to_encode.encode())
     decode_password = online_password.decode('utf-8')
 
-def getAccessToken():
-    r = requests.get(MpesaC2bCredential.api_URL, 
+def generate_access_token():
+    r = requests.get(MpesaApiUrl.authentication_api_URL, 
                     auth=HTTPBasicAuth(
                             MpesaC2bCredential.consumer_key, 
                             MpesaC2bCredential.consumer_secret
@@ -50,7 +53,7 @@ def getAccessToken():
 class MpesaService(object):
     @staticmethod
     def get_access_token(consumer_key, consumer_secret):
-        api_url = "https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials"
+        api_url = MpesaApiUrl.authentication_api_URL
 
         res = requests.get(api_url, auth=HTTPBasicAuth(consumer_key, consumer_secret))
 
@@ -64,13 +67,13 @@ class MpesaService(object):
     @staticmethod
     def initiate_stk_push(amount, call_back_url, partyA):
         try:
-            access_token = getAccessToken()
-            api_url = "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
+            access_token = generate_access_token()
+            api_url = MpesaApiUrl.stk_push_api_URL
             headers = {"Authorization": "Bearer %s" % access_token}
 
-            BusinessShortCode = LipanaMpesaPpassword.Business_short_code
-            Password = LipanaMpesaPpassword.decode_password
-            Timestamp = LipanaMpesaPpassword.lipa_time
+            BusinessShortCode = LipaNaMpesaPassword.Business_short_code
+            Password = LipaNaMpesaPassword.decode_password
+            Timestamp = LipaNaMpesaPassword.lipa_time
 
             request = {
                 "BusinessShortCode": BusinessShortCode,
