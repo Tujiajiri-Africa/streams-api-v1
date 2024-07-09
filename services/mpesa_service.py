@@ -7,6 +7,9 @@ from datetime import datetime
 import json
 import os
 
+#https://medium.com/@kabakiantony/integrating-mpesa-express-stk-push-to-your-python-app-7831c59800fd
+#https://github.com/stangatimu/safaricom-daraja-api-stk-push-python/blob/master/app.py
+
 class MpesaC2bCredential:
     consumer_key = os.environ.get('MPESA_CONSUMER_KEY')
     consumer_secret = os.environ.get('MPESA_CONSUMER_SECRET')
@@ -146,8 +149,6 @@ class MpesaService(object):
         endpoint = "https://api.ajirapay.finance/api/v1/payments/deposits/stk-callback-api"
 
         if result_code == 0:
-            print(data)
-
             data = {
                 'data': {
                     'MerchantRequestID': merchant_request_id,
@@ -160,6 +161,7 @@ class MpesaService(object):
                     'PhoneNumber': user_phone_number
                 }
         }
+            #print(data)
             
             requests.post(endpoint, json=data, headers=headers)
             
@@ -180,8 +182,6 @@ class MpesaService(object):
             })
         
         if result_code == 1032:
-            print(data)
-            
             data = {
                 'data': {
                     'MerchantRequestID': merchant_request_id,
