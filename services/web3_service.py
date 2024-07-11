@@ -46,6 +46,7 @@ from artifacts.abis.polygon_pos_v2_stream_contract_abi_with_subgraph import poly
 from artifacts.abis.arbitrum_one_stream_v2_contract_abi_with_subgraph_impl import arbitrum_one_stream_v2_contract_abi_with_subgraph_impl
 from artifacts.abis.bsc_mainnet_v2_stream_contract import bsc_mainnet_v2_stream_contract_abi
 from artifacts.abis.oracles.cUSD_USD_celo_mainnet_priceFeed_contract_abi import cUSD_USD_celo_mainnet_price_feed_abi
+from artifacts.abis.token_streaming_v2.celo_mainnet.celo_mainnet_v2_stream_contract_abi_with_subgraph import celo_mainnet_v2_stream_contract_abi_with_subgraph_implementation
 
 from artifacts.abis.erc20_abi import erc20_contract_abi
 
@@ -356,6 +357,11 @@ class Web3Service(object):
                     active_stream_contract = web3_service.eth.contract(
                         address=AjiraPayStreamConsts.BCS_MAINNET_STREAM_V2_CONTRACT_ADDRESS,
                         abi=bsc_mainnet_v2_stream_contract_abi
+                    )
+                elif chain_id == chains['celo_mainnet']:
+                    active_stream_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.CELO_MAINNET_STREAM_V2_CONTRACT_ADDRESS,
+                        abi=celo_mainnet_v2_stream_contract_abi_with_subgraph_implementation
                     )
                 else:
                     active_stream_contract = None
