@@ -581,6 +581,6 @@ class Web3Service(object):
             return jsonify({
                 'status': False,
                 'status_code': 500,
-                'message': "Error! Something went wrong completeing purchase",
+                'message': "Error! Something went wrong completing purchase",
                 "data": None
         })

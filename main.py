@@ -1834,7 +1834,7 @@ def get_crypto_asset_balance():
     except:
         return jsonify({
             'status': False,
-            'message': "Error, somethign went wrong fetching user asset balance",
+            'message': "Error, something went wrong fetching user asset balance",
             'status_code': 500,
             'data': None
     })

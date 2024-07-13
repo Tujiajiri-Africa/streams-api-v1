@@ -127,7 +127,7 @@ class MpesaService(object):
         except:
             return jsonify({
                 'status': False,
-                'message': 'Error: Something went wrong initiating mpesa deposit from API',
+                'message': 'Error: Something went wrong initiating mpesa deposit',
                 'status_code': 500,
                 'data': None
             }) 
