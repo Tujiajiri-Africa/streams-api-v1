@@ -53,6 +53,7 @@ origins=[
         'https://api.ajirapay.finance',
         'http://localhost:8000',
         'https://payments.ajirapay.finance',
+        'https://staging.ajirapay.finance',
         'https://nanapay-flutter-app.vercel.app'
     ]
 
