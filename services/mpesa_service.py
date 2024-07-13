@@ -19,6 +19,7 @@ class MpesaC2bCredential:
 class MpesaApiUrl:
     stk_push_api_URL = "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
     authentication_api_URL = 'https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials'
+    stk_query_url = 'https://sandbox.safaricom.co.ke/mpesa/stkpushquery/v1/query'
 
 class MpesaAccessToken:
     response = requests.get(MpesaApiUrl.authentication_api_URL,
@@ -132,6 +133,66 @@ class MpesaService(object):
                 'data': None
             }) 
 
+    @staticmethod
+    def process_stk_query(password, timestamp, checkout_request_id):
+        try:
+            access_token = generate_access_token()
+            api_url = MpesaApiUrl.stk_query_url
+            headers = {"Authorization": "Bearer %s" % access_token}
+
+            BusinessShortCode = LipaNaMpesaPassword.Business_short_code
+                        
+            request = {
+                'BusinessShortCode': BusinessShortCode,
+                'Password': password,
+                'Timestamp': timestamp,
+                'CheckoutRequestID': checkout_request_id
+            }
+
+            response = requests.post(api_url, json=request, headers=headers)
+            print(response.text)
+
+            response_data = json.loads(response.text)
+
+            if response.status_code == 200:
+                result_code = response_data['ResultCode']
+                response_code = response_data['ResponseCode']
+                response_description = response_data['ResponseDescription']
+                result_desc = response_data['ResultDesc']
+
+                return jsonify({
+                    'status': True,
+                    'status_code': 200,
+                    'message': 'Success',
+                    'data': {
+                        #'MerchantRequestID': merchant_request_id,
+                        #'CheckoutRequestID' : checkout_request_id,
+                        'ResponseCode': response_code,
+                        'ResultCode': result_code,
+                        'ResponseDescription': response_description,
+                        'ResultDesc': result_desc
+                        #'CustomerMessage': customer_message,
+                        #'Timestamp': Timestamp,
+                        #'BusinessShortCode': BusinessShortCode,
+                        #'Password': Password
+                    }
+                })
+            
+            else:
+                return jsonify({
+                    'status': False,
+                    'status_code': 500,
+                    'message': 'Failed to process request',
+                    'data': None
+                })
+        except:
+            return jsonify({
+                'status': False,
+                'message': 'Error: Something went wrong querying mpesa stk push',
+                'status_code': 500,
+                'data': None
+            }) 
+        
     @staticmethod
     def process_stk_callback(request):
         stk_callback_response = json.loads(request.body)
