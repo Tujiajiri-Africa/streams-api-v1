@@ -1960,6 +1960,25 @@ def initiate_mpesa_stkupush_deposit():
             'data': None
         }) 
 
+@app.route('/api/v1/mpesa/query-stk-push', methods=['POST'])
+def query_mpesa_stk_push_transaction():
+    try:
+        request_data = request.get_json()
+
+        timestamp = request_data['timestamp']
+        checkout_request_id = request_data['checkout_request_id']
+        password = request_data['password']
+        
+        return mpesa_service.process_stk_query(password, timestamp, checkout_request_id)
+    
+    except:
+        return jsonify({
+            'status': False,
+            'message': 'Error: Something went wrong processing stk query',
+            'status_code': 500,
+            'data': None
+        }) 
+    
 @app.route('/api/v1/payments/stk/callback', methods=['POST'])
 def listen_to_stk_callback():
     try:        
