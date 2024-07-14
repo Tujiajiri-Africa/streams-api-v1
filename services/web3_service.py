@@ -53,6 +53,8 @@ from artifacts.abis.erc20_abi import erc20_contract_abi
 #Oracle ABIs
 from artifacts.abis.oracles.mainnet_usdt_usd_priceFeed import chainlink_eth_mainnet_usdt_usd_price_feed_abi
 from artifacts.abis.on_off_ramp.celo_mainnet_payment_escrow_abi import celo_on_and_off_ramps_payment_escrow_contract_abi
+from artifacts.abis.on_off_ramp.cUSD_contract_abi_on_celo_mainnet import cUSD_contract_abi_on_celo_mainnet
+
 
 from flask import jsonify
 
@@ -494,6 +496,22 @@ class Web3Service(object):
             traceback.print_exc()
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())#use discord instead    
 
+    @staticmethod
+    def get_cusd_contract_by_chain(chain_id):
+        try:
+            web3_service = Web3Service.get_web3_service_by_chain(chain=chain_id)
+            if web3_service is not None:
+                cusd_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.cUSD_ASSET_ADDRESS_ON_CELO_MAINNET,
+                        abi=cUSD_contract_abi_on_celo_mainnet
+                )
+                
+                return cusd_contract
+            else:
+                return None
+        except:
+            traceback.print_exc()
+            logger_service.send_payments_error_message_to_slack('@everyone ' + traceback.format_exc())#use discord instead
 
     @staticmethod
     def execute_asset_purchase(chain_id, asset_address, user_address, amount):
@@ -584,3 +602,7 @@ class Web3Service(object):
                 'message': "Error! Something went wrong completing purchase",
                 "data": None
         })
+
+    @staticmethod
+    def send_crypto_payment():
+        pass
