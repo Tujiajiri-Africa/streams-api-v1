@@ -2161,12 +2161,12 @@ def listen_to_b2c_payment_callback():
 
     response = requests.post(backend_callback_listener_endpoint, json=payload, headers=headers)
 
-    print(response.text)
+    #print(response.text)
 
     response_data = json.loads(response.text)
     
     print(response_data)
-    
+
     if response.status_code == 200:
         return jsonify({
             'status': True,
@@ -2180,7 +2180,7 @@ def listen_to_b2c_payment_callback():
         })
 
     else:
-        logger_service.send_payments_error_message_to_slack('@everyone '+ 'Failed to post M-Pesa B2C callback data')
+        logger_service.send_payments_error_message_to_slack('@everyone '+ 'Failed to post M-Pesa B2C callback data %s', response_data)
         return jsonify({
             'status': False,
             'status_code': 500,
