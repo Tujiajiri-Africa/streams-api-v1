@@ -258,12 +258,21 @@ class MpesaService(object):
                         'ResponseDescription': response_desc
                     }
                 })
-            else:                
+            else:   
+                data = {
+                    'requestId': response_data['requestId'],
+                    'OriginatorConversationID': response_data['OriginatorConversationID'],
+                    'errorMessage': response_data['errorMessage'],
+                    'errorCode': response_data['errorCode']
+                }       
+
+                print(data)      
+                
                 return jsonify({
                     'status': False,
                     'status_code': 400,
                     'message': 'Failed to process withdrawal',
-                    'data': None
+                    'data': data
                 })
 
         except:
