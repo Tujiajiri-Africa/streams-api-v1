@@ -1981,17 +1981,69 @@ def query_mpesa_stk_push_transaction():
     
 @app.route('/api/v1/payments/stk/callback', methods=['POST'])
 def listen_to_stk_callback():
-    try:        
-        return mpesa_service.process_stk_callback(request)
+    # try:        
+    #     return mpesa_service.process_stk_callback(request)
     
-    except:
-        return jsonify({
-            'status': False,
-            'message': 'Error: Something went wrong initiating mpesa deposit',
-            'status_code': 500,
-            'data': None
-        }) 
+    # except:
+    #     return jsonify({
+    #         'status': False,
+    #         'message': 'Error: Something went wrong initiating mpesa deposit',
+    #         'status_code': 500,
+    #         'data': None
+    #     }) 
+        #stk_callback_response = json.loads(request.body)
+        stk_callback_response = request.get_json()
+        log_file = "Mpesastkresponse.json"
+        with open(log_file, "a") as log:
+            json.dump(stk_callback_response, log)
+        
+        merchant_request_id = stk_callback_response['Body']['stkCallback']['MerchantRequestID']
+        checkout_request_id = stk_callback_response['Body']['stkCallback']['CheckoutRequestID']
+        result_code = stk_callback_response['Body']['stkCallback']['ResultCode']
+        result_desc = stk_callback_response['Body']['stkCallback']['ResultDesc']
+        amount = stk_callback_response['Body']['stkCallback']['CallbackMetadata']['Item'][0]['Value']
+        transaction_id = stk_callback_response['Body']['stkCallback']['CallbackMetadata']['Item'][1]['Value']
+        transaction_date = stk_callback_response['Body']['stkCallback']['CallbackMetadata']['Item'][3]['Value']
+        user_phone_number = stk_callback_response['Body']['stkCallback']['CallbackMetadata']['Item'][4]['Value']
     
+        headers = {"Accept": "application/json", 'Content-Type': 'application/json'}
+        endpoint = "https://api.ajirapay.finance/api/v1/payments/deposits/stk-callback-api"
+
+        data = {
+                'data': {
+                    'MerchantRequestID': merchant_request_id,
+                    'CheckoutRequestID': checkout_request_id,
+                    'ResultCode': result_code,
+                    'ResultDesc': result_desc,
+                    'Amount': amount,
+                    'MpesaReceiptNumber': transaction_id,
+                    'TransactionDate': transaction_date,
+                    'PhoneNumber': user_phone_number
+                }
+            }
+        
+        response = requests.post(endpoint, json=data, headers=headers)
+
+        print(response.text)
+
+        response_data = json.loads(response.text)
+
+        if response.status_code == 200:
+            return jsonify({
+                'status': True,
+                'message': 'Callback data posted successfully',
+                'status_code': 200,
+                'data': response_data
+            })
+        
+        else:
+            return jsonify({
+                'status': False,
+                'message': 'Failed to send callback data',
+                'status_code': 500,
+                'data': response_data
+        })
+ 
 @app.route('/api/v1/brn/circulating_supply', methods=['GET']) 
 def fetch_brn_circulating_supply():
     try:
