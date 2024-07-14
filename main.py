@@ -1981,17 +1981,6 @@ def query_mpesa_stk_push_transaction():
     
 @app.route('/api/v1/payments/stk/callback', methods=['POST'])
 def listen_to_stk_callback():
-    # try:        
-    #     return mpesa_service.process_stk_callback(request)
-    
-    # except:
-    #     return jsonify({
-    #         'status': False,
-    #         'message': 'Error: Something went wrong initiating mpesa deposit',
-    #         'status_code': 500,
-    #         'data': None
-    #     }) 
-        #stk_callback_response = json.loads(request.body)
         stk_callback_response = request.get_json()
         log_file = "Mpesastkresponse.json"
         with open(log_file, "a") as log:
