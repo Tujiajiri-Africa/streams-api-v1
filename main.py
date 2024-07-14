@@ -2153,7 +2153,7 @@ def listen_to_b2c_payment_callback():
             } 
         }
 
-    response = request.post(backend_callback_listener_endpoint, json=payload, headers=headers)
+    response = requests.post(backend_callback_listener_endpoint, json=payload, headers=headers)
 
     print(response.text)
 
