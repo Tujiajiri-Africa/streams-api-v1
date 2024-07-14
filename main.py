@@ -2108,6 +2108,8 @@ def process_b2c_payment():
 def listen_to_b2c_payment_callback():
     callback_data = request.get_json()
 
+    print(callback_data)
+    
     log_file = "Mpesa_B2C_Response.json"
     with open(log_file, "a") as log:
         json.dump(callback_data, log)
