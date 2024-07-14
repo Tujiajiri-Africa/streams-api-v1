@@ -199,7 +199,7 @@ class MpesaService(object):
             }) 
     
     @staticmethod
-    def process_c2b_withdrawal(recipient_phone, amount):
+    def process_b2c_withdrawal(recipient_phone, amount):
         try:
             access_token = generate_access_token()
             api_url = MpesaApiUrl.stk_query_url
