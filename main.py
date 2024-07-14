@@ -2109,10 +2109,10 @@ def listen_to_b2c_payment_callback():
     callback_data = request.get_json()
 
     print(callback_data)
-    
-    log_file = "Mpesa_B2C_Response.json"
-    with open(log_file, "a") as log:
-        json.dump(callback_data, log)
+
+    # log_file = "Mpesa_B2C_Response.json"
+    # with open(log_file, "a") as log:
+    #     json.dump(callback_data, log)
 
     result_type = callback_data['Result']['ResultType']
     result_code = callback_data['Result']['ResultCode']
@@ -2120,7 +2120,7 @@ def listen_to_b2c_payment_callback():
     originator_conversation_id = callback_data['Result']['OriginatorConversationID']
     mpesa_conversation_id = callback_data['Result']['ConversationID']
     transaction_id = callback_data['Result']['TransactionID']
-
+    #'ResultCode': 2040
     backend_callback_listener_endpoint = "https://api.ajirapay.finance/api/v1/payments/withdrawals/callback"
     headers = {"Accept": "application/json", 'Content-Type': 'application/json'}
     payload = None
@@ -2162,8 +2162,10 @@ def listen_to_b2c_payment_callback():
         }
 
     response = requests.post(backend_callback_listener_endpoint, json=payload, headers=headers)
-
+    #response.raise_for_status()
     #print(response.text)
+    # if response.status_code != 200:
+    #     return response.json()
 
     response_data = json.loads(response.text)
     
