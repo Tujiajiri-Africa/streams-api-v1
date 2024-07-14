@@ -2052,9 +2052,17 @@ def process_b2c_payment():
         amount = payload['amount']
         originator_conversation_id = payload['originator_conversation_id']
         callback_url = payload['callback_url']
+        mpesa_b2c_callback_url = 'https://stream-api-service.ajirapay.finance/api/v1/payments/b2c/withdrawal/callback'
         queue_timeout_url = payload['queue_timeout_url']
 
-        return mpesa_service.process_b2c_account_withdrawal(security_credential, recipient_phone, amount, originator_conversation_id, callback_url, queue_timeout_url)
+        return mpesa_service.process_b2c_account_withdrawal(
+            security_credential, 
+            recipient_phone, 
+            amount, 
+            originator_conversation_id, 
+            mpesa_b2c_callback_url, 
+            queue_timeout_url
+        )
         
     except:
         return jsonify({
@@ -2070,7 +2078,7 @@ def process_b2c_payment():
 @app.route('/api/v1/payments/b2c/withdrawal/callback', methods=['POST'])
 def listen_to_b2c_payment_callback():
     callback_data = request.get_json()
-    
+
     log_file = "Mpesa_B2C_Response.json"
     with open(log_file, "a") as log:
         json.dump(callback_data, log)
