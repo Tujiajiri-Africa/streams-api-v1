@@ -6,9 +6,12 @@ import base64
 from datetime import datetime
 import json
 import os
+from services.logger_service import LoggerService
 
 #https://medium.com/@kabakiantony/integrating-mpesa-express-stk-push-to-your-python-app-7831c59800fd
 #https://github.com/stangatimu/safaricom-daraja-api-stk-push-python/blob/master/app.py
+
+logger_service = LoggerService()
 
 class MpesaC2bCredential:
     consumer_key = os.environ.get('MPESA_CONSUMER_KEY')
@@ -267,7 +270,8 @@ class MpesaService(object):
                 }       
 
                 print(data)      
-                
+                logger_service.send_payments_error_message_to_slack('@everyone '+ data)
+
                 return jsonify({
                     'status': False,
                     'status_code': 400,
