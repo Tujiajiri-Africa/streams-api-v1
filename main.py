@@ -2052,6 +2052,8 @@ def process_b2c_payment():
         amount = payload['amount']
         originator_conversation_id = payload['originator_conversation_id']
         command_id = payload['command_id']
+        remarks = payload['remarks']
+        occasion = payload['occasion']
 
         mpesa_b2c_callback_url = 'https://stream-api-service.ajirapay.finance/api/v1/payments/b2c/withdrawal/callback'
         queue_timeout_url = payload['queue_timeout_url']
@@ -2079,7 +2081,9 @@ def process_b2c_payment():
             originator_conversation_id, 
             mpesa_b2c_callback_url, 
             queue_timeout_url,
-            command_id
+            command_id,
+            remarks,
+            occasion
         )
         
     except:
