@@ -2051,7 +2051,6 @@ def process_b2c_payment():
         recipient_phone = payload['recipient_phone']
         amount = payload['amount']
         originator_conversation_id = payload['originator_conversation_id']
-        callback_url = payload['callback_url']
         command_id = payload['command_id']
 
         mpesa_b2c_callback_url = 'https://stream-api-service.ajirapay.finance/api/v1/payments/b2c/withdrawal/callback'
