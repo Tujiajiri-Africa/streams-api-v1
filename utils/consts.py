@@ -121,6 +121,7 @@ class AjiraPayStreamConsts(object):
     CELO_MAINNET_SUBGRAPH_ENDPOINT = "https://api.studio.thegraph.com/query/70054/ajirapay-celo/v0.0.1"
 
     SLACK_WEBHOOK_URL = os.environ.get('SLACK_WEBHOOK_URL')
+    PAYMENTS_SLACK_WEBHOOK_URL = os.environ.get('PAYMENTS_SLACK_WEBHOOK_URL')
 
     OPTIMISM_MAINNET_RPC = os.environ.get('OPTIMISM_MAINNET_RPC')
     OPTIMISM_GOERLI_RPC = os.environ.get('OPTIMISM_GOERLI_RPC')

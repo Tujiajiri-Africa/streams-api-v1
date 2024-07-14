@@ -2056,7 +2056,8 @@ def process_b2c_payment():
         occasion = payload['occasion']
 
         mpesa_b2c_callback_url = 'https://stream-api-service.ajirapay.finance/api/v1/payments/b2c/withdrawal/callback'
-        queue_timeout_url = payload['queue_timeout_url']
+        #queue_timeout_url = payload['queue_timeout_url']
+        backend_b2c_timeout_listener_endpoint = "https://stream-api-service.ajirapay.finance/api/v1/payments/b2c/withdrawal/timeout"
 
         if amount == 0:
             return jsonify({
@@ -2080,7 +2081,7 @@ def process_b2c_payment():
             amount, 
             originator_conversation_id, 
             mpesa_b2c_callback_url, 
-            queue_timeout_url,
+            backend_b2c_timeout_listener_endpoint,
             command_id,
             remarks,
             occasion
@@ -2180,6 +2181,26 @@ def listen_to_b2c_payment_callback():
                 'result_desc': result_desc,
                 'amount': amount
         }
+    })
+
+@app.route('/api/v1/payments/b2c/withdrawal/timeout', methods=['POST'])
+def listen_to_b2c_payment_queue_timeout():
+    callback_data = request.get_json()
+    
+    print(callback_data)
+
+    log_file = "Mpesa_B2C_Timeount_Response.json"
+    with open(log_file, "a") as log:
+        json.dump(callback_data, log)
+
+    message = 'Timeout data %s', callback_data
+    logger_service.send_payments_error_message_to_slack('@everyone '+ message)
+
+    return jsonify({
+        'status': True,
+        'status_code': 200,
+        'message': 'Timeout data received successfully',
+        'data': ''
     })
 
 @app.route('/api/v1/brn/circulating_supply', methods=['GET']) 
