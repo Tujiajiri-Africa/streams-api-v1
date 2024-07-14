@@ -2020,17 +2020,27 @@ def listen_to_stk_callback():
         if response.status_code == 200:
             return jsonify({
                 'status': True,
-                'message': 'Callback data posted successfully',
+                'message': 'STK Push callback data posted successfully',
                 'status_code': 200,
-                'data': response_data
+                'data': {
+                    'result_code': result_code,
+                    'result_desc': result_desc,
+                    'initiator_phone': user_phone_number,
+                    'amount': amount
+                }
             })
         
         else:
             return jsonify({
                 'status': False,
-                'message': 'Failed to send callback data',
+                'message': 'Failed to post STK Push callback data',
                 'status_code': 500,
-                'data': response_data
+                'data': {
+                    'result_code': result_code,
+                    'result_desc': result_desc,
+                    'initiator_phone': user_phone_number,
+                    'amount': amount
+                }
         })
 
 @app.route('/api/v1/payments/b2c/withdrawal/execute', methods=['POST']) 
@@ -2051,8 +2061,96 @@ def process_b2c_payment():
             'status': False,
             'status_code': 500,
             'message': "Failed to process withdrawal",
-            'data': None
+            'data': {
+                'recipient_phone': recipient_phone,
+                'amount': amount
+            }
         })
+
+@app.route('/api/v1/payments/b2c/withdrawal/callback', methods=['POST'])
+def listen_to_b2c_payment_callback():
+    callback_data = request.get_json()
+    
+    log_file = "Mpesa_B2C_Response.json"
+    with open(log_file, "a") as log:
+        json.dump(callback_data, log)
+
+    result_type = callback_data['Result']['ResultType']
+    result_code = callback_data['Result']['ResultCode']
+    result_desc = callback_data['Result']['ResultDesc']
+    originator_conversation_id = callback_data['Result']['OriginatorConversationID']
+    mpesa_conversation_id = callback_data['Result']['ConversationID']
+    transaction_id = callback_data['Result']['TransactionID']
+
+    backend_callback_listener_endpoint = ""
+    headers = {"Accept": "application/json", 'Content-Type': 'application/json'}
+    payload = None
+
+    if result_code == 0:
+        result_params = callback_data['Result']['ResultParameters']['ResultParameter']
+        amount = result_params[0]['Value']
+        mpesa_receipt = result_params[1]['Value']
+        transaction_completion_datetime = result_params[5]['Value']
+
+        payload = {
+            'data': {
+                'ResultType': result_type,
+                'ResultCode': result_code,
+                'ResultDesc': result_desc,
+                'OriginatorConversationID': originator_conversation_id,
+                'ConversationID': mpesa_conversation_id,
+                'TransactionID': transaction_id,
+                'Amount': amount,
+                'TransactionReceipt': mpesa_receipt,
+                'TransactionCompletionDateTime': transaction_completion_datetime,
+                'IsPaymentSuccess': True
+            }
+        }
+    else:
+        payload = {
+            'data': {
+                'ResultType': result_type,
+                'ResultCode': result_code,
+                'ResultDesc': result_desc,
+                'OriginatorConversationID': originator_conversation_id,
+                'ConversationID': mpesa_conversation_id,
+                'TransactionID': transaction_id,
+                'Amount': None,
+                'TransactionReceipt': transaction_id,
+                'TransactionCompletionDateTime': None,
+                'IsPaymentSuccess': False
+            } 
+        }
+
+    response = request.post(backend_callback_listener_endpoint, json=payload, headers=headers)
+
+    print(response.text)
+
+    response_data = json.loads(response.text)
+        
+    if response.status_code == 200:
+        return jsonify({
+            'status': True,
+            'status_code': 200,
+            'message': 'M-Pesa B2C Callback data posted sucessully',
+            'data': {
+                'result_code': result_code,
+                'result_desc': result_desc,
+                'amount': amount
+            }
+        })
+
+    else:
+        return jsonify({
+            'status': False,
+            'status_code': 500,
+            'message': 'Failed to post M-Pesa B2C callback data',
+            'data': {
+                'result_code': result_code,
+                'result_desc': result_desc,
+                'amount': amount
+        }
+    })
 
 @app.route('/api/v1/brn/circulating_supply', methods=['GET']) 
 def fetch_brn_circulating_supply():
