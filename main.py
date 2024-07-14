@@ -1707,8 +1707,7 @@ def fetch_asset_price():
         })
 
     except:
-        traceback.print_exc()
-        logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
         return {
             'status': False,
             'status_code': 500,
@@ -1763,6 +1762,7 @@ def generate_new_bitcoin_wallet():
                 'data': None
             })
     else:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
         return jsonify({
             'status': False,
             'message': "Error, wallet name not provided",
@@ -1833,6 +1833,7 @@ def get_crypto_asset_balance():
         })
 
     except:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
         return jsonify({
             'status': False,
             'message': "Error, something went wrong fetching user asset balance",
@@ -1893,6 +1894,7 @@ def execute_asset_purchase():
             })
         
     except:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
         return jsonify({
             'status': False,
             'message': "Error, something went wrong executing purchase",
@@ -1934,6 +1936,7 @@ def get_access_token():
             }) 
             
     except:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
         return jsonify({
             'status': False,
             'message': 'Error: Something went wrong',
@@ -1953,6 +1956,7 @@ def initiate_mpesa_stkupush_deposit():
         return mpesa_service.initiate_stk_push(amount,call_back_url,partyA)
     
     except:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
         return jsonify({
             'status': False,
             'message': 'Error: Something went wrong initiating mpesa deposit',
@@ -1972,6 +1976,7 @@ def query_mpesa_stk_push_transaction():
         return mpesa_service.process_stk_query(password, timestamp, checkout_request_id)
     
     except:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
         return jsonify({
             'status': False,
             'message': 'Error: Something went wrong processing stk query',
@@ -2088,6 +2093,7 @@ def process_b2c_payment():
         )
         
     except:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
         return jsonify({
             'status': False,
             'status_code': 500,
@@ -2166,20 +2172,21 @@ def listen_to_b2c_payment_callback():
             'message': 'M-Pesa B2C Callback data posted sucessully',
             'data': {
                 'result_code': result_code,
-                'result_desc': result_desc,
-                'amount': amount
+                'result_desc': result_desc
+                #'amount': amount
             }
         })
 
     else:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ 'Failed to post M-Pesa B2C callback data')
         return jsonify({
             'status': False,
             'status_code': 500,
             'message': 'Failed to post M-Pesa B2C callback data',
             'data': {
                 'result_code': result_code,
-                'result_desc': result_desc,
-                'amount': amount
+                'result_desc': result_desc
+                #'amount': amount
         }
     })
 
@@ -2212,7 +2219,7 @@ def fetch_brn_circulating_supply():
         else:
             return None
     except:
-        logger_service.send_error_message_to_slack('@everyone '+ traceback.format_exc())
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
         return jsonify({
             'status': False,
             'message': 'Service error',
