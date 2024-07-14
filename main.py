@@ -2052,16 +2052,35 @@ def process_b2c_payment():
         amount = payload['amount']
         originator_conversation_id = payload['originator_conversation_id']
         callback_url = payload['callback_url']
+        command_id = payload['command_id']
+
         mpesa_b2c_callback_url = 'https://stream-api-service.ajirapay.finance/api/v1/payments/b2c/withdrawal/callback'
         queue_timeout_url = payload['queue_timeout_url']
 
+        if amount == 0:
+            return jsonify({
+                'status': False,
+                'status_code': 400,
+                'message': 'Cannot process zero amount on payment',
+                'data': None
+            })
+                    
+        if command_id not in AjiraPayStreamConsts.MPESA_ALLOWED_B2C_COMMAND_ID_TYPES:
+            return jsonify({
+                'status': False,
+                'status_code': 400,
+                'message': 'Invalid M-Pesa payment type',
+                'data': None
+            })
+        
         return mpesa_service.process_b2c_account_withdrawal(
             security_credential, 
             recipient_phone, 
             amount, 
             originator_conversation_id, 
             mpesa_b2c_callback_url, 
-            queue_timeout_url
+            queue_timeout_url,
+            command_id
         )
         
     except:
