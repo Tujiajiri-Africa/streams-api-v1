@@ -2112,7 +2112,7 @@ def listen_to_b2c_payment_callback():
     mpesa_conversation_id = callback_data['Result']['ConversationID']
     transaction_id = callback_data['Result']['TransactionID']
 
-    backend_callback_listener_endpoint = ""
+    backend_callback_listener_endpoint = "https://api.ajirapay.finance/api/v1/payments/withdrawals/callback"
     headers = {"Accept": "application/json", 'Content-Type': 'application/json'}
     payload = None
 

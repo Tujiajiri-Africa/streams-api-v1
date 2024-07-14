@@ -262,7 +262,7 @@ class MpesaService(object):
                 return jsonify({
                     'status': False,
                     'status_code': 400,
-                    'message': 'Failed to process payment',
+                    'message': 'Failed to process withdrawal',
                     'data': None
                 })
 
