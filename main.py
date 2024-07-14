@@ -2217,6 +2217,24 @@ def listen_to_b2c_payment_queue_timeout():
         'data': ''
     })
 
+@app.route('/api/v1/payments/crypto/send', methods=['POST'])
+def process_asset_transfer():
+    try:
+        request_data = request.get_json()
+        chain_id = request_data['chain']
+        recipient_address = request_data['recipient_address']
+        amount = request_data['amount']
+
+        return web3_service.send_crypto_payment(chain_id, recipient_address, amount)
+    except:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
+        return jsonify({
+            'status': False,
+            'status_code': 500,
+            'message': 'Failed to send asset',
+            'data': None
+    })
+
 @app.route('/api/v1/brn/circulating_supply', methods=['GET']) 
 def fetch_brn_circulating_supply():
     try:

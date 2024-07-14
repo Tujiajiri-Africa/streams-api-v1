@@ -644,7 +644,7 @@ class Web3Service(object):
                 logger_service.send_payments_error_message_to_slack('@everyone ' + traceback.format_exc())
                 return jsonify({
                     'status': False,
-                    'status_code': 500,
+                    'status_code': 400,
                     'message': 'Could not process send cUSD transaction',
                     'data': None
                 })
