@@ -203,24 +203,24 @@ class MpesaService(object):
             }) 
     
     @staticmethod
-    def process_b2c_withdrawal(recipient_phone, amount, originator_conversation_id, callback_url, queue_timeout_url):
+    def process_b2c_account_withdrawal(security_credential, recipient_phone, amount, originator_conversation_id, callback_url, queue_timeout_url):
         try:
+            PartyA = MpesaC2bCredential.b2c_party_a
+            InitiatorName = MpesaC2bCredential.b2c_initiator_name
+            
             access_token = generate_access_token()
             api_url = MpesaApiUrl.b2c_sandbox_api_url
             headers = {"Authorization": "Bearer %s" % access_token}
 
-            PartyA = MpesaC2bCredential.b2c_party_a
-            InitiatorName = MpesaC2bCredential.b2c_initiator_name
-
             payload = {
                 "OriginatorConversationID": originator_conversation_id,
                 "InitiatorName": InitiatorName,
-                "SecurityCredential":"EsJocK7+NjqZPC3I3EO+TbvS+xVb9TymWwaKABoaZr/Z/n0UysSs..",
+                "SecurityCredential": security_credential,
                 "CommandID":"BusinessPayment",
                 "Amount": amount,
                 "PartyA": PartyA,
                 "PartyB": recipient_phone,
-                "Remarks": "Test Payment",
+                "Remarks": "AjiraPay Withdrawal",
                 "QueueTimeOutURL": queue_timeout_url,
                 "ResultURL": callback_url,
                 "Occassion":"Payments"

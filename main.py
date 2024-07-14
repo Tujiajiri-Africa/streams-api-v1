@@ -2032,7 +2032,28 @@ def listen_to_stk_callback():
                 'status_code': 500,
                 'data': response_data
         })
- 
+
+@app.route('/api/v1/payments/b2c/withdrawal/execute', methods=['POST']) 
+def process_b2c_payment():
+    try:
+        payload = request.get_json()
+        security_credential = payload['security_credential']
+        recipient_phone = payload['recipient_phone']
+        amount = payload['amount']
+        originator_conversation_id = payload['originator_conversation_id']
+        callback_url = payload['callback_url']
+        queue_timeout_url = payload['queue_timeout_url']
+
+        return mpesa_service.process_b2c_account_withdrawal(security_credential, recipient_phone, amount, originator_conversation_id, callback_url, queue_timeout_url)
+        
+    except:
+        return jsonify({
+            'status': False,
+            'status_code': 500,
+            'message': "Failed to process withdrawal",
+            'data': None
+        })
+
 @app.route('/api/v1/brn/circulating_supply', methods=['GET']) 
 def fetch_brn_circulating_supply():
     try:
