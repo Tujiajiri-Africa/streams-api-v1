@@ -595,7 +595,7 @@ class Web3Service(object):
         
         except:
             traceback.print_exc()
-            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            logger_service.send_payments_error_message_to_slack('@everyone ' + traceback.format_exc())
             return jsonify({
                 'status': False,
                 'status_code': 500,
@@ -604,5 +604,56 @@ class Web3Service(object):
         })
 
     @staticmethod
-    def send_crypto_payment():
-        pass
+    def send_crypto_payment(chain_id, recipient_address, amount):
+        try:
+            web3_service = Web3Service.get_web3_service_by_chain(chain_id)
+            if web3_service is None:
+                return jsonify({
+                    'status': False,
+                    'status_code': 400,
+                    'message': "Error! could not fetch web3 instance",
+                    "data": None
+                })
+            
+            cusd_contract = Web3Service.get_cusd_contract_by_chain(chain_id=int(chain_id))
+            if cusd_contract is None:
+                return jsonify({
+                    'status': False,
+                    'status_code': 400,
+                    'message': "Error! could not fetch contract",
+                    "data": None
+            })
+
+            try:
+                send_cusd_tx = cusd_contract.functions.transfer(
+                    web3_service.to_checksum_address(recipient_address),
+                    web3_service.to_wei(amount, 'ether')
+                ).transact()
+
+                tx_receipt = web3_service.eth.wait_for_transaction_receipt(send_cusd_tx)
+
+                print(tx_receipt.transactionHash.hex())
+
+                return jsonify({
+                    'status': True,
+                    'status_code': 200,
+                    'message': 'Success',
+                    'data': tx_receipt.transactionHash.hex()
+                })
+            except:
+                logger_service.send_payments_error_message_to_slack('@everyone ' + traceback.format_exc())
+                return jsonify({
+                    'status': False,
+                    'status_code': 500,
+                    'message': 'Could not process send cUSD transaction',
+                    'data': None
+                })
+
+        except:
+            logger_service.send_payments_error_message_to_slack('@everyone ' + traceback.format_exc())
+            return jsonify({
+                'status': False,
+                'status_code': 500,
+                'message': "Error! Something went wrong initiating cUSD send transaction",
+                "data": None
+        })
