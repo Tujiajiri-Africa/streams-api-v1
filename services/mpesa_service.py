@@ -16,15 +16,19 @@ class MpesaC2bCredential:
     business_short_code = os.environ.get('MPESA_BUSINESS_SHORT_CODE');
     pass_key = os.environ.get('MPESA_PASS_KEY')
     c2b_party_a = "600996"
+    b2c_party_a = "600996"
     c2b_initiator_name = 'testapi'
+    b2c_initiator_name = "testapi"
 
 class MpesaApiUrl:
     stk_push_api_URL = "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
     authentication_api_URL = 'https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials'
     stk_query_url = 'https://sandbox.safaricom.co.ke/mpesa/stkpushquery/v1/query'
-    c2b_sandbox_api_url = "https://sandbox.safaricom.co.ke/mpesa/b2c/v3/paymentrequest"
+    b2c_sandbox_api_url = "https://sandbox.safaricom.co.ke/mpesa/b2c/v3/paymentrequest"
     c2b_timeout_url = ""
     c2b_result_url = ''
+    b2c_timeout_url = ''
+    b2c_result_url = ''
 
 class MpesaAccessToken:
     response = requests.get(MpesaApiUrl.authentication_api_URL,
@@ -199,26 +203,26 @@ class MpesaService(object):
             }) 
     
     @staticmethod
-    def process_b2c_withdrawal(recipient_phone, amount):
+    def process_b2c_withdrawal(recipient_phone, amount, originator_conversation_id, callback_url, queue_timeout_url):
         try:
             access_token = generate_access_token()
-            api_url = MpesaApiUrl.stk_query_url
+            api_url = MpesaApiUrl.b2c_sandbox_api_url
             headers = {"Authorization": "Bearer %s" % access_token}
 
-            PartyA = MpesaC2bCredential.c2b_party_a
-            InitiatorName = MpesaC2bCredential.c2b_initiator_name
+            PartyA = MpesaC2bCredential.b2c_party_a
+            InitiatorName = MpesaC2bCredential.b2c_initiator_name
 
             payload = {
-                "OriginatorConversationID": "feb5e3f2-fbbc-4745-844c-ee37b546f627",
+                "OriginatorConversationID": originator_conversation_id,
                 "InitiatorName": InitiatorName,
                 "SecurityCredential":"EsJocK7+NjqZPC3I3EO+TbvS+xVb9TymWwaKABoaZr/Z/n0UysSs..",
                 "CommandID":"BusinessPayment",
                 "Amount": amount,
                 "PartyA": PartyA,
                 "PartyB": recipient_phone,
-                "Remarks":"Ok",
-                "QueueTimeOutURL": MpesaApiUrl.c2b_timeout_url,
-                "ResultURL": MpesaApiUrl.c2b_result_url,
+                "Remarks": "Test Payment",
+                "QueueTimeOutURL": queue_timeout_url,
+                "ResultURL": callback_url,
                 "Occassion":"Payments"
             }
 
@@ -238,26 +242,16 @@ class MpesaService(object):
                     'status_code': 200,
                     'message': 'Success',
                     'data': {
-                        #'MerchantRequestID': merchant_request_id,
-                        #'CheckoutRequestID' : checkout_request_id,
                         'ConversationID': conversation_id,
                         'OriginatorConversationID': originator_conversation_id,
                         'ResponseCode': response_code,
                         'ResponseDescription': response_desc
-                        #'CustomerMessage': customer_message,
-                        #'Timestamp': Timestamp,
-                        #'BusinessShortCode': BusinessShortCode,
-                        #'Password': Password
                     }
                 })
-            else:
-                requestId = response_data['requestId']
-                errorCode = response_data['errorCode']
-                errorMessage = response_data['errorMessage']
-                
+            else:                
                 return jsonify({
                     'status': False,
-                    'status_code': 500,
+                    'status_code': 400,
                     'message': 'Failed to process payment',
                     'data': None
                 })
