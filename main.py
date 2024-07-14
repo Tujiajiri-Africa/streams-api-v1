@@ -2164,7 +2164,9 @@ def listen_to_b2c_payment_callback():
     print(response.text)
 
     response_data = json.loads(response.text)
-        
+    
+    print(response_data)
+    
     if response.status_code == 200:
         return jsonify({
             'status': True,
