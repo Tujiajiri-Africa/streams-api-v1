@@ -635,15 +635,16 @@ class Web3Service(object):
                     web3_service.to_wei(amount, 'ether')
                 ).transact({'from': initiator_address})
 
-                tx_receipt = web3_service.eth.wait_for_transaction_receipt(send_cusd_tx)
+                #tx_receipt = web3_service.eth.wait_for_transaction_receipt(send_cusd_tx)
+                _tx_receipt = web3_service.eth.get_transaction_receipt(send_cusd_tx)
 
-                print(tx_receipt.transactionHash.hex())
+                print(_tx_receipt.transactionHash.hex())
 
                 return jsonify({
                     'status': True,
                     'status_code': 200,
                     'message': 'Success',
-                    'data': tx_receipt.transactionHash.hex()
+                    'data': _tx_receipt.transactionHash.hex()
                 })
             except:
                 logger_service.send_payments_error_message_to_slack('@everyone ' + traceback.format_exc())
