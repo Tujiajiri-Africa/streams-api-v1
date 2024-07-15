@@ -645,7 +645,7 @@ class Web3Service(object):
                 return jsonify({
                     'status': False,
                     'status_code': 400,
-                    'message': 'Could not process send cUSD transaction',
+                    'message': 'Could not process send cUSD transaction ',
                     'data': None
                 })
 
