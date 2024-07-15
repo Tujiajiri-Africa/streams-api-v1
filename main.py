@@ -2106,117 +2106,332 @@ def process_b2c_payment():
 
 @app.route('/api/v1/payments/b2c/withdrawal/callback', methods=['POST'])
 def listen_to_b2c_payment_callback():
-    callback_data = request.get_json()
+    try:
+        callback_data = request.get_json()
 
-    print(callback_data)
+        print(callback_data)
 
-    # log_file = "Mpesa_B2C_Response.json"
-    # with open(log_file, "a") as log:
-    #     json.dump(callback_data, log)
+        log_file = "Mpesa_B2C_withdrawal_Response.json"
+        with open(log_file, "a") as log:
+            json.dump(callback_data, log)
 
-    result_type = callback_data['Result']['ResultType']
-    result_code = callback_data['Result']['ResultCode']
-    result_desc = callback_data['Result']['ResultDesc']
-    originator_conversation_id = callback_data['Result']['OriginatorConversationID']
-    mpesa_conversation_id = callback_data['Result']['ConversationID']
-    transaction_id = callback_data['Result']['TransactionID']
-    #'ResultCode': 2040
-    backend_callback_listener_endpoint = "https://api.ajirapay.finance/api/v1/payments/withdrawals/callback"
-    headers = {"Accept": "application/json", 'Content-Type': 'application/json'}
-    payload = None
+        result_type = callback_data['Result']['ResultType']
+        result_code = callback_data['Result']['ResultCode']
+        result_desc = callback_data['Result']['ResultDesc']
+        originator_conversation_id = callback_data['Result']['OriginatorConversationID']
+        mpesa_conversation_id = callback_data['Result']['ConversationID']
+        transaction_id = callback_data['Result']['TransactionID']
+        #'ResultCode': 2040
+        backend_callback_listener_endpoint = "https://api.ajirapay.finance/api/v1/payments/withdrawals/callback"
+        headers = {"Accept": "application/json", 'Content-Type': 'application/json'}
+        payload = None
 
-    if result_code == 0:
-        result_params = callback_data['Result']['ResultParameters']['ResultParameter']
-        amount = result_params[0]['Value']
-        mpesa_receipt = result_params[1]['Value']
-        transaction_completion_datetime = result_params[5]['Value']
+        if result_code == 0:
+            result_params = callback_data['Result']['ResultParameters']['ResultParameter']
+            amount = result_params[0]['Value']
+            mpesa_receipt = result_params[1]['Value']
+            transaction_completion_datetime = result_params[5]['Value']
 
-        payload = {
-            'data': {
-                'ResultType': result_type,
-                'ResultCode': result_code,
-                'ResultDesc': result_desc,
-                'OriginatorConversationID': originator_conversation_id,
-                'ConversationID': mpesa_conversation_id,
-                'TransactionID': transaction_id,
-                'Amount': amount,
-                'TransactionReceipt': mpesa_receipt,
-                'TransactionCompletionDateTime': transaction_completion_datetime,
-                'IsPaymentSuccess': True
+            payload = {
+                'data': {
+                    'ResultType': result_type,
+                    'ResultCode': result_code,
+                    'ResultDesc': result_desc,
+                    'OriginatorConversationID': originator_conversation_id,
+                    'ConversationID': mpesa_conversation_id,
+                    'TransactionID': transaction_id,
+                    'Amount': amount,
+                    'TransactionReceipt': mpesa_receipt,
+                    'TransactionCompletionDateTime': transaction_completion_datetime,
+                    'IsPaymentSuccess': True
+                }
             }
-        }
-    else:
-        payload = {
-            'data': {
-                'ResultType': result_type,
-                'ResultCode': result_code,
-                'ResultDesc': result_desc,
-                'OriginatorConversationID': originator_conversation_id,
-                'ConversationID': mpesa_conversation_id,
-                'TransactionID': transaction_id,
-                'Amount': None,
-                'TransactionReceipt': transaction_id,
-                'TransactionCompletionDateTime': None,
-                'IsPaymentSuccess': False
-            } 
-        }
+        else:
+            payload = {
+                'data': {
+                    'ResultType': result_type,
+                    'ResultCode': result_code,
+                    'ResultDesc': result_desc,
+                    'OriginatorConversationID': originator_conversation_id,
+                    'ConversationID': mpesa_conversation_id,
+                    'TransactionID': transaction_id,
+                    'Amount': None,
+                    'TransactionReceipt': transaction_id,
+                    'TransactionCompletionDateTime': None,
+                    'IsPaymentSuccess': False
+                } 
+            }
 
-    response = requests.post(backend_callback_listener_endpoint, json=payload, headers=headers)
-    #response.raise_for_status()
-    #print(response.text)
-    # if response.status_code != 200:
-    #     return response.json()
+        response = requests.post(backend_callback_listener_endpoint, json=payload, headers=headers)
+        #response.raise_for_status()
+        #print(response.text)
+        # if response.status_code != 200:
+        #     return response.json()
 
-    response_data = json.loads(response.text)
-    
-    print(response_data)
+        response_data = json.loads(response.text)
+        
+        print(response_data)
 
-    if response.status_code == 200:
-        logger_service.send_payments_error_message_to_slack('@everyone '+ 'M-Pesa B2C Callback data posted sucessully')
+        if response.status_code == 200:
+            logger_service.send_payments_error_message_to_slack('@everyone '+ 'M-Pesa B2C Callback data posted sucessully')
+            return jsonify({
+                'status': True,
+                'status_code': 200,
+                'message': 'M-Pesa B2C Callback data posted sucessully',
+                'data': {
+                    'result_code': result_code,
+                    'result_desc': result_desc
+                    #'amount': amount
+                }
+            })
+
+        else:
+            logger_service.send_payments_error_message_to_slack('@everyone '+ 'Failed to post M-Pesa B2C callback data')
+            return jsonify({
+                'status': False,
+                'status_code': 500,
+                'message': 'Failed to post M-Pesa B2C callback data',
+                'data': {
+                    'result_code': result_code,
+                    'result_desc': result_desc
+                    #'amount': amount
+            }
+        })
+    except:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
         return jsonify({
-            'status': True,
-            'status_code': 200,
-            'message': 'M-Pesa B2C Callback data posted sucessully',
-            'data': {
-                'result_code': result_code,
-                'result_desc': result_desc
-                #'amount': amount
+                'status': False,
+                'status_code': 500,
+                'message': 'Failed to post M-Pesa B2C callback data',
+                'data': {
+                    'result_code': result_code,
+                    'result_desc': result_desc
+                    #'amount': amount
             }
         })
 
-    else:
-        logger_service.send_payments_error_message_to_slack('@everyone '+ 'Failed to post M-Pesa B2C callback data')
+@app.route('/api/v1/payments/b2c/withdrawal/timeout', methods=['POST'])
+def listen_to_b2c_payment_queue_timeout():
+    try:
+        callback_data = request.get_json()
+        
+        print(callback_data)
+
+        log_file = "Mpesa_B2C_Timeount_Response.json"
+        with open(log_file, "a") as log:
+            json.dump(callback_data, log)
+
+        message = 'Timeout data %s', callback_data
+        logger_service.send_payments_error_message_to_slack('@everyone '+ message)
+
+        return jsonify({
+            'status': True,
+            'status_code': 200,
+            'message': 'Timeout data received successfully',
+            'data': ''
+        })
+    except:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
         return jsonify({
             'status': False,
             'status_code': 500,
-            'message': 'Failed to post M-Pesa B2C callback data',
+            'message': 'M-Pesa B2C Payment Timeout data received but an error occured processing',
+            'data': ''
+        })
+
+@app.route('/api/v1/payments/b2c/payments/process', methods=['POST']) 
+def process_b2c_send_money():
+    try:
+        payload = request.get_json()
+        security_credential = payload['security_credential']
+        recipient_phone = payload['recipient_phone']
+        amount = payload['amount']
+        originator_conversation_id = payload['originator_conversation_id']
+        command_id = payload['command_id']
+        remarks = payload['remarks']
+        occasion = payload['occasion']
+
+        mpesa_b2c_callback_url = 'https://stream-api-service.ajirapay.finance/api/v1/payments/b2c/payments/callback'
+        #queue_timeout_url = payload['queue_timeout_url']
+        backend_b2c_timeout_listener_endpoint = "https://stream-api-service.ajirapay.finance/api/v1/payments/b2c/payments/timeout"
+
+        if amount == 0:
+            return jsonify({
+                'status': False,
+                'status_code': 400,
+                'message': 'Cannot process zero amount on payment',
+                'data': None
+            })
+                    
+        if command_id not in AjiraPayStreamConsts.MPESA_ALLOWED_B2C_COMMAND_ID_TYPES:
+            return jsonify({
+                'status': False,
+                'status_code': 400,
+                'message': 'Invalid M-Pesa payment type',
+                'data': None
+            })
+        
+        return mpesa_service.process_b2c_send_money_payment(
+            security_credential, 
+            recipient_phone, 
+            amount, 
+            originator_conversation_id, 
+            mpesa_b2c_callback_url, 
+            backend_b2c_timeout_listener_endpoint,
+            command_id,
+            remarks,
+            occasion
+        )
+        
+    except:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
+        return jsonify({
+            'status': False,
+            'status_code': 500,
+            'message': "Failed to process send money",
             'data': {
-                'result_code': result_code,
-                'result_desc': result_desc
-                #'amount': amount
-        }
-    })
+                'recipient_phone': recipient_phone,
+                'amount': amount
+            }
+        })
 
-@app.route('/api/v1/payments/b2c/withdrawal/timeout', methods=['POST'])
-def listen_to_b2c_payment_queue_timeout():
-    callback_data = request.get_json()
+@app.route('/api/v1/payments/b2c/payments/callback', methods=['POST'])
+def listen_to_b2c_send_money_payment_callback():
+    try:
+        callback_data = request.get_json()
+
+        print(callback_data)
+
+        log_file = "Mpesa_B2C_Payments_Send_Money_Response.json"
+        with open(log_file, "a") as log:
+            json.dump(callback_data, log)
+
+        result_type = callback_data['Result']['ResultType']
+        result_code = callback_data['Result']['ResultCode']
+        result_desc = callback_data['Result']['ResultDesc']
+        originator_conversation_id = callback_data['Result']['OriginatorConversationID']
+        mpesa_conversation_id = callback_data['Result']['ConversationID']
+        transaction_id = callback_data['Result']['TransactionID']
+        #'ResultCode': 2040
+        backend_callback_listener_endpoint = "https://api.ajirapay.finance/api/v1/payments/send-money/callback"
+        headers = {"Accept": "application/json", 'Content-Type': 'application/json'}
+        payload = None
+
+        if result_code == 0:
+            result_params = callback_data['Result']['ResultParameters']['ResultParameter']
+            amount = result_params[0]['Value']
+            mpesa_receipt = result_params[1]['Value']
+            transaction_completion_datetime = result_params[5]['Value']
+
+            payload = {
+                'data': {
+                    'ResultType': result_type,
+                    'ResultCode': result_code,
+                    'ResultDesc': result_desc,
+                    'OriginatorConversationID': originator_conversation_id,
+                    'ConversationID': mpesa_conversation_id,
+                    'TransactionID': transaction_id,
+                    'Amount': amount,
+                    'TransactionReceipt': mpesa_receipt,
+                    'TransactionCompletionDateTime': transaction_completion_datetime,
+                    'IsPaymentSuccess': True
+                }
+            }
+        else:
+            payload = {
+                'data': {
+                    'ResultType': result_type,
+                    'ResultCode': result_code,
+                    'ResultDesc': result_desc,
+                    'OriginatorConversationID': originator_conversation_id,
+                    'ConversationID': mpesa_conversation_id,
+                    'TransactionID': transaction_id,
+                    'Amount': None,
+                    'TransactionReceipt': transaction_id,
+                    'TransactionCompletionDateTime': None,
+                    'IsPaymentSuccess': False
+                } 
+            }
+
+        response = requests.post(backend_callback_listener_endpoint, json=payload, headers=headers)
+        #response.raise_for_status()
+        #print(response.text)
+        # if response.status_code != 200:
+        #     return response.json()
+
+        response_data = json.loads(response.text)
+        
+        print(response_data)
+
+        if response.status_code == 200:
+            logger_service.send_payments_error_message_to_slack('@everyone '+ 'M-Pesa B2C Callback data posted sucessully')
+            return jsonify({
+                'status': True,
+                'status_code': 200,
+                'message': 'M-Pesa B2C Callback data posted sucessully',
+                'data': {
+                    'result_code': result_code,
+                    'result_desc': result_desc
+                    #'amount': amount
+                }
+            })
+
+        else:
+            logger_service.send_payments_error_message_to_slack('@everyone '+ 'Failed to post M-Pesa B2C callback data')
+            return jsonify({
+                'status': False,
+                'status_code': 500,
+                'message': 'Failed to post M-Pesa B2C callback data',
+                'data': {
+                    'result_code': result_code,
+                    'result_desc': result_desc
+                    #'amount': amount
+            }
+        })
+    except:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
+        return jsonify({
+                'status': False,
+                'status_code': 500,
+                'message': 'Failed to post M-Pesa B2C Payment callback data',
+                'data': {
+                    'result_code': result_code,
+                    'result_desc': result_desc
+                    #'amount': amount
+            }
+        })
     
-    print(callback_data)
+#payments/b2c/payments/process
+@app.route('/api/v1/payments/b2c/payments/timeout', methods=['POST'])
+def listen_to_b2c_send_money_payment_queue_timeout():
+    try:
+        callback_data = request.get_json()
+        
+        print(callback_data)
 
-    log_file = "Mpesa_B2C_Timeount_Response.json"
-    with open(log_file, "a") as log:
-        json.dump(callback_data, log)
+        log_file = "Mpesa_B2C_Send_Money_Timeount_Response.json"
+        with open(log_file, "a") as log:
+            json.dump(callback_data, log)
 
-    message = 'Timeout data %s', callback_data
-    logger_service.send_payments_error_message_to_slack('@everyone '+ message)
+        #message = 'Timeout data %s', callback_data
+        message = "Timeout data received successfully"
+        logger_service.send_payments_error_message_to_slack('@everyone '+ message)
 
-    return jsonify({
-        'status': True,
-        'status_code': 200,
-        'message': 'Timeout data received successfully',
-        'data': ''
-    })
-
+        return jsonify({
+            'status': True,
+            'status_code': 200,
+            'message': 'Timeout data received successfully',
+            'data': ''
+        })
+    except:
+        logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
+        return jsonify({
+            'status': False,
+            'status_code': 500,
+            'message': 'Failed to save timeout data',
+            'data': None
+        })
+    
 @app.route('/api/v1/payments/crypto/send', methods=['POST'])
 def process_asset_transfer():
     try:

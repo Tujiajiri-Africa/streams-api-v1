@@ -7,7 +7,7 @@ from datetime import datetime
 import json
 import os
 from services.logger_service import LoggerService
-
+import traceback
 #https://medium.com/@kabakiantony/integrating-mpesa-express-stk-push-to-your-python-app-7831c59800fd
 #https://github.com/stangatimu/safaricom-daraja-api-stk-push-python/blob/master/app.py
 
@@ -280,6 +280,7 @@ class MpesaService(object):
                 })
 
         except:
+            logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
             return jsonify({
                 'status': False,
                 'message': 'Error: Something went wrong processing withdrawal',
@@ -287,7 +288,89 @@ class MpesaService(object):
                 'data': None
             }) 
 
+    @staticmethod
+    def process_b2c_send_money_payment(
+        security_credential, 
+        recipient_phone, 
+        amount, 
+        originator_conversation_id, 
+        callback_url, 
+        queue_timeout_url, 
+        command_id, 
+        remarks,
+        occasion
+    ):
+        try:
+            PartyA = MpesaC2bCredential.b2c_party_a
+            InitiatorName = MpesaC2bCredential.b2c_initiator_name
+            
+            access_token = generate_access_token()
+            api_url = MpesaApiUrl.b2c_sandbox_api_url
+            headers = {"Authorization": "Bearer %s" % access_token}
 
+            payload = {
+                "OriginatorConversationID": originator_conversation_id,
+                "InitiatorName": InitiatorName,
+                "SecurityCredential": security_credential,
+                "CommandID": command_id,
+                "Amount": amount,
+                "PartyA": PartyA,
+                "PartyB": recipient_phone,
+                "Remarks": remarks,
+                "QueueTimeOutURL": queue_timeout_url,
+                "ResultURL": callback_url,
+                "Occassion": occasion
+            }
+
+            response = requests.post(api_url, json=payload, headers=headers)
+            print(response.text)
+
+            response_data = json.loads(response.text)
+
+            if response.status_code == 200:
+                conversation_id = response_data['ConversationID']
+                originator_conversation_id = response_data['OriginatorConversationID']
+                response_code = response_data['ResponseCode']
+                response_desc = response_data['ResponseDescription']
+
+                return jsonify({
+                    'status': True,
+                    'status_code': 200,
+                    'message': 'Success',
+                    'data': {
+                        'ConversationID': conversation_id,
+                        'OriginatorConversationID': originator_conversation_id,
+                        'ResponseCode': response_code,
+                        'ResponseDescription': response_desc
+                    }
+                })
+            else:   
+                data = {
+                    'requestId': response_data['requestId'],
+                    'OriginatorConversationID': response_data['OriginatorConversationID'],
+                    'errorMessage': response_data['errorMessage'],
+                    'errorCode': response_data['errorCode']
+                }       
+
+                print(data)      
+                logger_service.send_payments_error_message_to_slack('@everyone '+ data)
+
+                return jsonify({
+                    'status': False,
+                    'status_code': 400,
+                    'message': 'Failed to process M-Pesa payment',
+                    'data': data
+                })
+
+        except:
+            logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
+            return jsonify({
+                'status': False,
+                'message': 'Error: Something went wrong processing M-Pesa payment',
+                'status_code': 500,
+                'data': None
+            }) 
+        
     @staticmethod
     def process_stk_callback(request):
         stk_callback_response = json.loads(request.body)
