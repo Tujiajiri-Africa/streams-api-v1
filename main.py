@@ -2221,10 +2221,13 @@ def listen_to_b2c_payment_queue_timeout():
 def process_asset_transfer():
     try:
         request_data = request.get_json()
+        
         chain_id = request_data['chain']
         recipient_address = request_data['recipient_address']
         amount = request_data['amount']
 
+        print(recipient_address)
+        
         return web3_service.send_crypto_payment(chain_id, recipient_address, amount)
     except:
         logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
