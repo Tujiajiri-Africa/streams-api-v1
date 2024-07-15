@@ -2225,10 +2225,9 @@ def process_asset_transfer():
         chain_id = request_data['chain']
         recipient_address = request_data['recipient_address']
         amount = request_data['amount']
+        from_address = request_data['from_address']
 
-        print(recipient_address)
-        
-        return web3_service.send_crypto_payment(chain_id, recipient_address, amount)
+        return web3_service.send_crypto_payment(chain_id, from_address, recipient_address, amount)
     except:
         logger_service.send_payments_error_message_to_slack('@everyone '+ traceback.format_exc())
         return jsonify({

@@ -604,9 +604,10 @@ class Web3Service(object):
         })
 
     @staticmethod
-    def send_crypto_payment(chain_id, recipient_address, amount):
+    def send_crypto_payment(chain_id, from_address, to_address, amount):
         try:
-            recipient = web3_service.to_checksum_address(recipient_address)
+            recipient = web3_service.to_checksum_address(to_address)
+            initiator_address = web3_service.to_checksum_address(from_address)
 
             web3_service = Web3Service.get_web3_service_by_chain(chain_id)
             if web3_service is None:
@@ -630,7 +631,7 @@ class Web3Service(object):
                 send_cusd_tx = cusd_contract.functions.transfer(
                     recipient,
                     web3_service.to_wei(amount, 'ether')
-                ).transact({'from': recipient})
+                ).transact({'from': initiator_address})
 
                 tx_receipt = web3_service.eth.wait_for_transaction_receipt(send_cusd_tx)
 
