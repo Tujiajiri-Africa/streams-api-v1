@@ -353,7 +353,7 @@ class MpesaService(object):
                 }       
 
                 print(data)      
-                logger_service.send_payments_error_message_to_slack('@everyone '+ data)
+                logger_service.send_payments_error_message_to_slack('@everyone '+ response_data['errorMessage'])
 
                 return jsonify({
                     'status': False,
