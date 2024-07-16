@@ -2271,10 +2271,12 @@ def process_b2c_send_money():
                 'data': None
             })
         
+        test_amount = "10"
+
         return mpesa_service.process_b2c_send_money_payment(
             security_credential, 
             recipient_phone, 
-            amount, 
+            test_amount, #amount, 
             originator_conversation_id, 
             mpesa_b2c_callback_url, 
             backend_b2c_timeout_listener_endpoint,
