@@ -22,7 +22,9 @@ from services.mpesa_service import MpesaService
 from services.api_service.api_service import ApiService
 from bitcoinlib.wallets import wallet_exists, WalletError
 
-app = Flask(__name__)
+application = Flask(__name__)
+
+app = application 
 
 app.config['SECRET_KEY'] = os.environ.get('APP_SECRET_KEY')
 
