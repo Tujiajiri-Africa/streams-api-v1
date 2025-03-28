@@ -1650,16 +1650,17 @@ def get_outgoing_streams_from_v2():
             return {
                 'status': False,
                 'status_code': 500,
-                'data': None,
+                'data': [],
                 'message': 'Invalid endpoint'
         }
     except Exception as e:
         traceback.print_exc()
         logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        logger.info(f"Something went wrong {e}")
         return {
             'status': False,
             'status_code': 500,
-            'data': None,
+            'data': [],
             'message': 'Error! Something went wrong'
         }
 
