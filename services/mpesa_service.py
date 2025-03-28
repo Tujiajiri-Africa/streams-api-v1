@@ -16,7 +16,7 @@ logger_service = LoggerService()
 class MpesaC2bCredential:
     consumer_key = os.environ.get('MPESA_CONSUMER_KEY')
     consumer_secret = os.environ.get('MPESA_CONSUMER_SECRET')
-    business_short_code = os.environ.get('MPESA_BUSINESS_SHORT_CODE');
+    business_short_code = os.environ.get('MPESA_BUSINESS_SHORT_CODE')
     pass_key = os.environ.get('MPESA_PASS_KEY')
     c2b_party_a = "600996"
     b2c_party_a = "600996"
