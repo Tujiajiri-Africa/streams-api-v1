@@ -21,6 +21,11 @@ from services.wallet_service.main import WalletService
 from services.mpesa_service import MpesaService
 from services.api_service.api_service import ApiService
 from bitcoinlib.wallets import wallet_exists, WalletError
+import logging
+
+# create logger
+logger = logging.getLogger('simple_example')
+logger.setLevel(logging.DEBUG)
 
 application = Flask(__name__)
 
@@ -1521,16 +1526,17 @@ def get_incoming_streams_from_v2():
             return {
                 'status': False,
                 'status_code': 500,
-                'data': None,
+                'data': [],
                 'message': 'Something went wrong fetching stream data'
         }
     except Exception as e:
         traceback.print_exc()
         logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+        logger.info(f"Something went wrong {e}")
         return {
             'status': False,
             'status_code': 500,
-            'data': None,
+            'data': [],
             'message': 'Error! Something went wrong'
         }
     
