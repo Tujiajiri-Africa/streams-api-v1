@@ -117,7 +117,7 @@ def only_when_authenticated(func):
             }), 403
         except :
             return jsonify({
-                'message': 'Invalid api_key'
+                'message': 'Invalid API KEY'
         }), 403
 
         return func(*args, **kwargs)
