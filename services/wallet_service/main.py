@@ -6,6 +6,10 @@ from bitcoinlib.wallets import Wallet
 from bitcoinlib.mnemonic import Mnemonic 
 from flask import Flask, request, jsonify
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 @singleton
 class WalletService(object):
     def __init__(self):

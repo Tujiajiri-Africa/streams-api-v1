@@ -3,6 +3,9 @@ import pymysql.cursors
 from py_singleton import singleton
 from services.logger_service import LoggerService
 import traceback
+from dotenv import load_dotenv
+
+load_dotenv()
 
 logger_service = LoggerService()
 

@@ -22,6 +22,9 @@ from services.mpesa_service import MpesaService
 from services.api_service.api_service import ApiService
 from bitcoinlib.wallets import wallet_exists, WalletError
 import logging
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # create logger
 logger = logging.getLogger('simple_example')

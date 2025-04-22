@@ -12,6 +12,10 @@ import traceback
 #https://medium.com/@kabakiantony/integrating-mpesa-express-stk-push-to-your-python-app-7831c59800fd
 #https://github.com/stangatimu/safaricom-daraja-api-stk-push-python/blob/master/app.py
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 logger_service = LoggerService()
 
 class MpesaC2bCredential:

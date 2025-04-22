@@ -3,6 +3,9 @@ from services.logger_service import LoggerService
 import requests
 import traceback
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 logger_service = LoggerService()
 
