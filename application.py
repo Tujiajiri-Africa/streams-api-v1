@@ -1251,17 +1251,6 @@ def get_token_lockups_by_user():
                                 'createdAt' : user_lockups[10],
                                 'type': "Incoming" if user_lockups[2] != user else "Outgoing"
                             }
-                            # uint256 id;
-                            # IERC20 asset;
-                            # address owner;
-                            # address recipient;
-                            # string title;
-                            # uint256 deposit;
-                            # uint256 unlockDate;
-                            # uint256 remainingBalance;
-                            # uint256 totalWithdrawn;
-                            # uint256 lastUnlockDate;
-                            # uint256 createdAt;
 
                             data.append(user_lockup_data)
                            
