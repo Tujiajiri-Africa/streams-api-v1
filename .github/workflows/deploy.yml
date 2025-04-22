@@ -62,6 +62,8 @@ jobs:
           source venv/bin/activate
           pip install --upgrade pip
           pip install -r requirements.txt
+          # Debug: List installed packages
+          pip list
           sudo systemctl daemon-reload
           sudo systemctl restart flask-app || sudo systemctl start flask-app
         EOF
