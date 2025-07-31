@@ -1515,6 +1515,7 @@ def get_incoming_streams_from_v2():
                     'senderBalance': sender_balance,
                     'ratePerSecond': rate_per_second,
                     'streamedPercentage': format(streamed_percentage, '.2f'),
+                    'chainId': int(chain_id),
                     'status': status
                 })
             
@@ -1647,6 +1648,7 @@ def get_outgoing_streams_from_v2():
                     'senderBalance': sender_balance,
                     'ratePerSecond': rate_per_second,
                     'streamedPercentage': format(streamed_percentage, '.2f'),
+                    'chainId': int(chain_id),
                     'status': status
                 })
             
