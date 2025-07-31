@@ -1477,10 +1477,13 @@ def get_incoming_streams_from_v2():
 
                 token_address = stream_info[3]
                 recipient = stream_info[1]
+                sender = stream_info[0]
                 deposit = stream_info[2]
                 remaining_balance  = stream_info[6]
+                rate_per_second = stream_info[7]
 
                 recipient_balance = stream_contract.functions.balanceOf(int(stream_id), recipient).call()
+                sender_balance = stream_contract.functions.balanceOf(int(stream_id), sender).call()
 
                 total_withdrawn = deposit - remaining_balance
 
@@ -1489,6 +1492,8 @@ def get_incoming_streams_from_v2():
                 streamed_percentage = calculate_percentage_streamed(deposit=deposit, recipient_balance=total_amount_by_recipient)
 
                 token_info = get_er20_contract_from_address(int(chain_id), token_address)
+
+                token_decimals = token_info.get('decimals')
 
                 if i['cancellation'] is not None:
                     is_cancelled = True
@@ -1503,9 +1508,12 @@ def get_incoming_streams_from_v2():
                     'deposit': i['deposit'],
                     'tokenAddress': token_address,
                     'tokenSymbol': token_info.get('symbol'),
-                    'decimals': token_info.get('decimals'),
+                    'decimals': token_decimals,
                     'recipient': i['recipient'],
                     'sender': i['sender'],
+                    'recipientBalance': recipient_balance,
+                    'senderBalance': sender_balance,
+                    'ratePerSecond': rate_per_second,
                     'streamedPercentage': format(streamed_percentage, '.2f'),
                     'status': status
                 })
@@ -1598,14 +1606,16 @@ def get_outgoing_streams_from_v2():
                     stream_info = stream_contract.functions.getStream(int(stream_id)).call()
                 except ContractLogicError as e: 
                     continue
-
+                
+                stream_creator = stream_info[0]
                 token_address = stream_info[3]
                 recipient = stream_info[1]
                 deposit = stream_info[2]
                 remaining_balance  = stream_info[6]
+                rate_per_second = stream_info[7]
 
                 recipient_balance = stream_contract.functions.balanceOf(int(stream_id), recipient).call()
-                sender_balance = stream_contract.functions.balanceOf(int(stream_id), sender).call()
+                sender_balance = stream_contract.functions.balanceOf(int(stream_id), stream_creator).call()
 
                 total_withdrawn = deposit - remaining_balance
 
@@ -1613,12 +1623,9 @@ def get_outgoing_streams_from_v2():
 
                 streamed_percentage = calculate_percentage_streamed(deposit=deposit, recipient_balance=total_amount_by_recipient)
                 
-
                 token_info = get_er20_contract_from_address(int(chain_id), token_address)
 
                 token_decimals = token_info.get('decimals')
-
-                rate_per_second = calculate_rate_per_second(deposit, i['startTime'], i['stopTime'], token_decimals)
 
                 if i['cancellation'] is not None:
                     is_cancelled = True
@@ -1633,7 +1640,7 @@ def get_outgoing_streams_from_v2():
                     'deposit': i['deposit'],
                     'tokenAddress': token_address,
                     'tokenSymbol': token_info.get('symbol'),
-                    'decimals': token_info.get('decimals'),
+                    'decimals': token_decimals,
                     'recipient': i['recipient'],
                     'sender': i['sender'],
                     'recipientBalance': recipient_balance,
