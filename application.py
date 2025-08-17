@@ -66,7 +66,9 @@ origins=[
         'https://payments.ajirapay.finance',
         'https://staging.ajirapay.finance',
         'https://nanapay-flutter-app.vercel.app',
-        "https://stream-interface-v3.vercel.app"
+        "https://stream-interface-v3.vercel.app",
+        "https://ajira-stream-v2-beta.vercel.app/",
+        "https://ajira-stream-beta.vercel.app/"
     ]
 
 CORS(app, 

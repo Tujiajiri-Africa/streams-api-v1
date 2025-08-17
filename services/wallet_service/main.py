@@ -42,7 +42,7 @@ class WalletService(object):
     def send_cusd_from_escrow(amount):
         try:
             amount = request.args.get['amount']
-            recipient = request.args.get['recipient'];
+            recipient = request.args.get['recipient']
             if amount is None:
                 return jsonify({
                     'status' : False,
