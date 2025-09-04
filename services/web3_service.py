@@ -668,9 +668,35 @@ class Web3Service(object):
         })
 
     @staticmethod
-    def get_linea_presale_contract():
-        pass
+    def get_ajp_linea_presale_contract():
+        try:
+            web3_service = Web3Service.get_web3_service_by_chain(chain=AjiraPayStreamConsts.LINEA_MAINNET_CHAIN_ID)
+            if web3_service is not None:
+                linea_presale_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.AJP_PRESALE_LINEA_CONTRACT_ADDRESS,
+                        abi=linea_presale_contract_abi
+                )
+                
+                return linea_presale_contract
+            else:
+                return None
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())#use discord instead  
 
     @staticmethod
-    def get_ajp_linea_contract():
-        pass
+    def get_ajp_linea_token_contract():
+        try:
+            web3_service = Web3Service.get_web3_service_by_chain(chain=AjiraPayStreamConsts.LINEA_MAINNET_CHAIN_ID)
+            if web3_service is not None:
+                ajp_token_contract = web3_service.eth.contract(
+                        address=AjiraPayStreamConsts.AJIRA_PAY_LINEA_TOKEN_CONTRACT_ADDRESS,
+                        abi=ajirapay_token_abi
+                )
+                
+                return ajp_token_contract
+            else:
+                return None
+        except:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())#use discord instead  
