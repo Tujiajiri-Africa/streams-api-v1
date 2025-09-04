@@ -39,6 +39,10 @@ from artifacts.abis.polygon_stream_mumbai import polygon_mumbai_stream_abi
 from artifacts.abis.linea_testnet_v1_stream_vault import linea_testnet_v1_stream_vault_abi
 from artifacts.abis.linea_mainnet_v1_stream_vault import linea_mainnet_v1_stream_vault_abi
 
+#Presale and Official AJP Token on Linea
+from artifacts.abis.linea_presale.ajirapay_token_abi import ajirapay_token_abi
+from artifacts.abis.linea_presale.linea_presale_contract import linea_presale_contract_abi
+
 #V2 from subgraph
 from artifacts.abis.linea_testnet_stream_v2_from_subgraph import linea_testnet_stream_v2_abi_from_subgraph
 from artifacts.abis.linea_mainnet_v2_stream_contract_abi_with_subgraph_implementation import linea_mainnet_v2_stream_abi_from_subgraph
@@ -54,7 +58,6 @@ from artifacts.abis.erc20_abi import erc20_contract_abi
 from artifacts.abis.oracles.mainnet_usdt_usd_priceFeed import chainlink_eth_mainnet_usdt_usd_price_feed_abi
 from artifacts.abis.on_off_ramp.celo_mainnet_payment_escrow_abi import celo_on_and_off_ramps_payment_escrow_contract_abi
 from artifacts.abis.on_off_ramp.cUSD_contract_abi_on_celo_mainnet import cUSD_contract_abi_on_celo_mainnet
-
 
 from flask import jsonify
 
@@ -663,3 +666,11 @@ class Web3Service(object):
                 'message': "Error! Something went wrong initiating cUSD send transaction",
                 "data": None
         })
+
+    @staticmethod
+    def get_linea_presale_contract():
+        pass
+
+    @staticmethod
+    def get_ajp_linea_contract():
+        pass
