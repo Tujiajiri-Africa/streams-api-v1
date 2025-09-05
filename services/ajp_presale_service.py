@@ -152,7 +152,7 @@ class AjiraPayPresaleService(object):
             })
 
     @staticmethod
-    def get_user_position(address):
+    def get_buyer_position(address):
         if not address or address is None:
             return jsonify({
                 'message': 'Invalid user wallet address',
