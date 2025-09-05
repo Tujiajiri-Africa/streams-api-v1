@@ -20,6 +20,7 @@ from services.graphql_service import GraphQLService
 from services.wallet_service.main import WalletService
 from services.mpesa_service import MpesaService
 from services.api_service.api_service import ApiService
+from services.ajp_presale_service import AjiraPayPresaleService
 from bitcoinlib.wallets import wallet_exists, WalletError
 import logging
 from dotenv import load_dotenv
@@ -43,6 +44,7 @@ graphql_service = GraphQLService()
 wallet_service = WalletService()
 mpesa_service = MpesaService()
 api_service = ApiService()
+presale_service = AjiraPayPresaleService()
 
 headers = [
     'Access-Control-Allow-Headers',
@@ -68,7 +70,9 @@ origins=[
         'https://nanapay-flutter-app.vercel.app',
         "https://stream-interface-v3.vercel.app",
         "https://ajira-stream-v2-beta.vercel.app/",
-        "https://ajira-stream-beta.vercel.app/"
+        "https://ajira-stream-beta.vercel.app/",
+        "https://dashboard.ajirapay.finance",
+        "https://app.ajirapay.finance"
     ]
 
 CORS(app, 
@@ -316,6 +320,11 @@ def home():
     return jsonify({
         'status': 'Active'
     })
+
+@app.route('/api/v2/presale/phase/<int:id>/info', methods=['GET'])
+@only_when_authenticated
+def get_presale_phase_details(id):
+    return presale_service.get_presale_phase_details(phase_id=int(id))
 
 #{{BASE_URL/api/streams?user=<address>&chain_id=<chain_id>}}
 @app.route('/api/v1/streams', methods=['GET'])
