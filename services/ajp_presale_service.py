@@ -209,9 +209,7 @@ class AjiraPayPresaleService(object):
                 "status": True,
                 "status_code": 200,
                 "message": "Success",
-                "data": jsonify({
-                    buyer_position_data
-                })
+                "data": buyer_position_data
             })
         except Exception as e:
             traceback.print_exc()
