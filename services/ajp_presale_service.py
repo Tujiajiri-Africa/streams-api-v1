@@ -29,9 +29,9 @@ class AjiraPayPresaleService(object):
             
             if presale_contract is not None:
                 presale_phase = presale_contract.functions.getPhaseInfo(phase_id).call()
-                price = presale_phase[0] / (10 ** token_decimals)
-                allocation = presale_phase[1] / (10 ** token_decimals)
-                total_tokens_sold = presale_phase[2] / (10 ** token_decimals)
+                price = presale_phase[0] / (10 ** token_decimals) if int(presale_phase[0]) > 0 else 0
+                allocation = presale_phase[1] / (10 ** token_decimals) if int(presale_phase[1]) > 0 else 0
+                total_tokens_sold = presale_phase[2] / (10 ** token_decimals) if int(presale_phase[2]) > 0 else 0
                 bonus_percentage = presale_phase[3] / 100
                 duration = presale_phase[4]
                 start_time = presale_phase[5]
