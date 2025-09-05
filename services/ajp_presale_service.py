@@ -152,7 +152,7 @@ class AjiraPayPresaleService(object):
             })
 
     @staticmethod
-    def get_buyer_position(address):
+    def get_buyer_position(address: str):
         if not address or address is None:
             return jsonify({
                 'message': 'Invalid user wallet address',
@@ -209,7 +209,9 @@ class AjiraPayPresaleService(object):
                 "status": True,
                 "status_code": 200,
                 "message": "Success",
-                "data": buyer_position_data
+                "data": jsonify({
+                    buyer_position_data
+                })
             })
         except Exception as e:
             traceback.print_exc()

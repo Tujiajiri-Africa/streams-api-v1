@@ -334,7 +334,10 @@ def get_presale_stats():
 @app.route("/api/v1/presale/buyer/<str:address>/position", methods=['GET'])
 @only_when_authenticated
 def get_buyer_position(address):
-    return presale_service.get_buyer_position(address)
+    return {
+        "test": ""
+    }
+    #return presale_service.get_buyer_position(address)
 
 #{{BASE_URL/api/streams?user=<address>&chain_id=<chain_id>}}
 @app.route('/api/v1/streams', methods=['GET'])
