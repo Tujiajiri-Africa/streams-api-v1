@@ -29,8 +29,8 @@ class AjiraPayPresaleService(object):
             
             if presale_contract is not None:
                 presale_phase = presale_contract.functions.getPhaseInfo(phase_id).call()
-                price = presale_phase[0] / (10 ** token_decimals) if int(presale_phase[0]) > 0 else 0
-                allocation = presale_phase[1] / (10 ** token_decimals) if int(presale_phase[1]) > 0 else 0
+                price = presale_phase[0] / (10 ** token_decimals) 
+                allocation = presale_phase[1] / (10 ** token_decimals)
                 total_tokens_sold = presale_phase[2] / (10 ** token_decimals) if int(presale_phase[2]) > 0 else 0
                 bonus_percentage = presale_phase[3] / 100
                 duration = presale_phase[4]
@@ -60,11 +60,11 @@ class AjiraPayPresaleService(object):
                     'status_code': 400,
                     'data': None
                 })
-        except:
+        except Exception as e:
             traceback.print_exc()
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
             return jsonify({
-                'message': 'Error fetching presale phase info',
+                'message': e,
                 'status': False,
                 'status_code': 500,
                 'data': None
