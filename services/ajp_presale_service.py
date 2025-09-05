@@ -14,6 +14,84 @@ web3_service = Web3Service()
 @singleton
 class AjiraPayPresaleService(object):
     @staticmethod
+    def get_presale_stats():
+        presale_contract = web3_service.get_ajp_linea_presale_contract()
+        if presale_contract is None:
+            return jsonify({
+                'message': 'Contract configuration error',
+                'status': False,
+                'status_code': 400,
+                'data': None
+            })
+
+        decimals = 18
+        usdc_decimals = 6
+        usdt_decimals = 6
+
+        try:
+            total_usd_raised = presale_contract.functions.totalUSDRaised().call()
+            total_eth_raised = presale_contract.functions.totalETHRaised().call()
+            total_usdc_raised = presale_contract.functions.totalUSDCRaised().call()
+            total_usdt_raised = presale_contract.functions.totalUSDTRaised().call()
+            total_tokens_sold = presale_contract.functions.totalTokensSold().call()
+            total_bonus_tokens = presale_contract.functions.totalBonusTokens().call()
+            total_contributors = presale_contract.functions.totalContributors().call()
+
+            current_active_phase = presale_contract.functions.currentPhase().call()
+
+            current_phase_data = presale_contract.functions.getPhaseInfo(int(current_active_phase)).call()
+
+            current_phase_price = current_phase_data[0] / (10 ** decimals) 
+            current_phase_allocation = current_phase_data[1] / (10 ** decimals)
+            current_phase_total_tokens_sold = current_phase_data[2] / (10 ** decimals) if int(current_phase_data[2]) > 0 else 0
+            current_phase_bonus_percentage = current_phase_data[3] / 100
+            current_phase_duration = current_phase_data[4]
+            current_phase_start_time = current_phase_data[5]
+            current_phase_is_active = current_phase_data[6]
+
+            current_phase_percentage_sold = (int(current_phase_total_tokens_sold) / int(current_phase_allocation)) * 100 if int(current_phase_total_tokens_sold) > 0 else 0
+
+            current_phase_data = {
+                "price": current_phase_price,
+                "allocation": current_phase_allocation,
+                "totalTokensSold": current_phase_total_tokens_sold,
+                "percentageBonus": current_phase_bonus_percentage,
+                "totalDuration": current_phase_duration,
+                "startTime": current_phase_start_time,
+                "isActive": current_phase_is_active,
+                "progress": current_phase_percentage_sold
+            }
+
+            stats = {
+                "totalUsdRaised" : float(total_usd_raised) / (10 ** decimals) if float(total_usd_raised) > 0  else 0,
+                "totalEthRaised": float(total_eth_raised) / (10 ** decimals) if float(total_eth_raised) > 0 else 0,
+                "totalUsdcRaised": float(total_usdc_raised) / (10 ** usdc_decimals) if float(usdc_decimals) > 0 else 0,
+                "totalUsdtRaised": float(total_usdt_raised) / (10 ** usdt_decimals) if float(total_usdt_raised) > 0 else 0,
+                "totalTokensSold": float(total_tokens_sold) / (10 ** decimals) if float(total_tokens_sold) > 0 else 0,
+                "totalBonusTokens": float(total_bonus_tokens) / (10 ** decimals) if float(total_bonus_tokens) > 0 else 0,
+                "totalContributors": int(total_contributors),
+                "currentPhaseId": float(current_active_phase),
+                "currentPhaseInfo": current_phase_data
+            }
+            
+            return jsonify({
+                "status": True,
+                "message": "Success",
+                "status_code": 200,
+                'data': stats
+            })
+        
+        except Exception as e:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            return jsonify({
+                'message': "Internal server error on fetching presale phase stats",
+                'status': False,
+                'status_code': 500,
+                'data': None
+            })
+
+    @staticmethod
     def get_presale_phase_details(phase_id):
         if int(phase_id) not in AjiraPayStreamConsts.VALID_PRESALE_PHASES:
             return jsonify({
