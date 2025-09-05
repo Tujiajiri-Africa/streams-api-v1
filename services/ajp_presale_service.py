@@ -55,7 +55,7 @@ class AjiraPayPresaleService(object):
                 })
             else:
                 return jsonify({
-                    'message': 'Error fetching presale phase info',
+                    'message': 'Presale contract configuration error',
                     'status': False,
                     'status_code': 400,
                     'data': None
