@@ -36,6 +36,8 @@ class AjiraPayPresaleService(object):
                 duration = presale_phase[4]
                 start_time = presale_phase[5]
                 is_active = presale_phase[6]
+
+                percentage_sold = (int(total_tokens_sold) / int(allocation)) * 100 if int(total_tokens_sold) > 0 else 0
                 
                 presale_data = {
                     "price": price,
@@ -44,7 +46,8 @@ class AjiraPayPresaleService(object):
                     "percentageBonus": bonus_percentage,
                     "totalDuration": duration,
                     "startTime": start_time,
-                    "isActive": is_active
+                    "isActive": is_active,
+                    "progress": percentage_sold
                 }
             
                 return jsonify({
