@@ -336,6 +336,11 @@ def get_presale_stats():
 def get_buyer_position(address):
     return presale_service.get_buyer_position(address)
 
+@app.route("/api/v1/presale/phases", methods=['GET'])
+@only_when_authenticated
+def get_presale_phases():
+    return presale_service.get_presale_phases()
+
 #{{BASE_URL/api/streams?user=<address>&chain_id=<chain_id>}}
 @app.route('/api/v1/streams', methods=['GET'])
 @only_when_authenticated
