@@ -326,6 +326,11 @@ def home():
 def get_presale_phase_details(id):
     return presale_service.get_presale_phase_details(phase_id=int(id))
 
+@app.route('/api/v1/presale/stats', methods=['GET'])
+@only_when_authenticated
+def get_presale_stats():
+    return presale_service.get_presale_stats()
+
 #{{BASE_URL/api/streams?user=<address>&chain_id=<chain_id>}}
 @app.route('/api/v1/streams', methods=['GET'])
 @only_when_authenticated
