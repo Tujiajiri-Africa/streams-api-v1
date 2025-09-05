@@ -220,3 +220,63 @@ class AjiraPayPresaleService(object):
                 'status_code': 500,
                 'data': None
             })
+
+    @staticmethod
+    def get_presale_phases():
+        presale_phases = AjiraPayStreamConsts.VALID_PRESALE_PHASES #[0,1,2]
+        token_decimals = 18
+        phase_data = []
+
+        try:
+            presale_contract = web3_service.get_ajp_linea_presale_contract()
+
+            if presale_contract is None:
+                return jsonify({
+                    'message': 'Presale contract not configured',
+                    'status': False,
+                    'status_code': 400,
+                    'data': None
+                })
+            
+            for i in range(len(presale_phases)):
+                presale_phase = presale_contract.functions.getPhaseInfo(presale_phases[i]).call()
+                price = presale_phase[0] / (10 ** token_decimals) 
+                allocation = presale_phase[1] / (10 ** token_decimals)
+                total_tokens_sold = presale_phase[2] / (10 ** token_decimals) if int(presale_phase[2]) > 0 else 0
+                bonus_percentage = presale_phase[3] / 100
+                duration = presale_phase[4]
+                start_time = presale_phase[5]
+                is_active = presale_phase[6]
+
+                percentage_sold = (int(total_tokens_sold) / int(allocation)) * 100 if int(total_tokens_sold) > 0 else 0
+                
+                presale_data = {
+                    "phaseId": presale_data[i],
+                    "price": price,
+                    "allocation": allocation,
+                    "totalTokensSold": total_tokens_sold,
+                    "percentageBonus": bonus_percentage,
+                    "totalDuration": duration,
+                    "startTime": start_time,
+                    "isActive": is_active,
+                    "progress": percentage_sold
+                }
+
+                phase_data.append(presale_data)
+            
+            return jsonify({
+                "status": True,
+                "satus_code": 200,
+                "message":"Success",
+                "data": phase_data
+            })
+        
+        except Exception as e:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            return jsonify({
+                'message': "Internal server error on fetching presale phases",
+                'status': False,
+                'status_code': 500,
+                'data': None
+            })
