@@ -343,7 +343,7 @@ def get_presale_phases():
 
 @app.route("/api/v1/presale/phases/current", methods=['GET'])
 @only_when_authenticated
-def get_presale_phases():
+def get_current_presale_phase():
     return presale_service.get_current_presale_phase()
 
 #{{BASE_URL/api/streams?user=<address>&chain_id=<chain_id>}}
