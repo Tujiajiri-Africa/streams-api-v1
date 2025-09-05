@@ -163,7 +163,7 @@ class AjiraPayPresaleService(object):
         
         decimals = 18
         usdc_decimals = 6
-        usdt_decimals = 6
+        usdt_decimals = 6 
 
         try:
             presale_contract = web3_service.get_ajp_linea_presale_contract()
