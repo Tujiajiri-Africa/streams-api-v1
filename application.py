@@ -331,7 +331,7 @@ def get_presale_phase_details(id):
 def get_presale_stats():
     return presale_service.get_presale_stats()
 
-@app.route("/api/v1/presale/buyer/<str:address>/position", methods=['GET'])
+@app.route("/api/v1/presale/buyer/<string:address>/position", methods=['GET'])
 @only_when_authenticated
 def get_buyer_position(address):
     return presale_service.get_buyer_position(address)
