@@ -223,9 +223,12 @@ class AjiraPayPresaleService(object):
 
     @staticmethod
     def get_presale_phases():
-        presale_phases = AjiraPayStreamConsts.VALID_PRESALE_PHASES #[0,1,2]
+        """
+        Fetches presale phase data from smart contract and returns sorted by active phase and duration.
+        """
+        presale_phases = AjiraPayStreamConsts.VALID_PRESALE_PHASES  # [0,1,2]
         token_decimals = 18
-        phase_data = []
+        token_divisor = 10 ** token_decimals 
 
         try:
             presale_contract = web3_service.get_ajp_linea_presale_contract()
@@ -237,40 +240,56 @@ class AjiraPayPresaleService(object):
                     'status_code': 400,
                     'data': None
                 })
+
+            phase_data = []
             
-            for i in range(len(presale_phases)):
-                presale_phase = presale_contract.functions.getPhaseInfo(presale_phases[i]).call()
-                price = presale_phase[0] / (10 ** token_decimals) 
-                allocation = presale_phase[1] / (10 ** token_decimals)
-                total_tokens_sold = presale_phase[2] / (10 ** token_decimals) if int(presale_phase[2]) > 0 else 0
-                bonus_percentage = presale_phase[3] / 100
-                duration = presale_phase[4]
-                start_time = presale_phase[5]
-                is_active = presale_phase[6]
+            for phase_id in presale_phases:
+                try:
+                    
+                    presale_phase = presale_contract.functions.getPhaseInfo(phase_id).call()
+                    
+                    price = presale_phase[0] / token_divisor
+                    allocation = presale_phase[1] / token_divisor
+                    total_tokens_sold_raw = presale_phase[2]
+                    total_tokens_sold = total_tokens_sold_raw / token_divisor if total_tokens_sold_raw > 0 else 0
+                    bonus_percentage = presale_phase[3] / 100
+                    duration = presale_phase[4]
+                    start_time = presale_phase[5]
+                    is_active = presale_phase[6]
 
-                percentage_sold = (int(total_tokens_sold) / int(allocation)) * 100 if int(total_tokens_sold) > 0 else 0
-                
-                presale_data = {
-                    "phaseId": presale_data[i],
-                    "price": price,
-                    "allocation": allocation,
-                    "totalTokensSold": total_tokens_sold,
-                    "percentageBonus": bonus_percentage,
-                    "totalDuration": duration,
-                    "startTime": start_time,
-                    "isActive": is_active,
-                    "progress": percentage_sold
-                }
+                    progress = (total_tokens_sold / allocation * 100) if total_tokens_sold > 0 and allocation > 0 else 0
+                    
+                    presale_data = {
+                        "phaseId": phase_id, 
+                        "price": price,
+                        "allocation": allocation,
+                        "totalTokensSold": total_tokens_sold,
+                        "percentageBonus": bonus_percentage,
+                        "totalDuration": duration,
+                        "startTime": start_time,
+                        "isActive": is_active,
+                        "progress": progress
+                    }
 
-                phase_data.append(presale_data)
+                    phase_data.append(presale_data)
+                    
+                except Exception as phase_error:
+                    # Log individual phase errors but continue processing other phases
+                    logger_service.send_error_message_to_slack(
+                        f"Error processing phase {phase_id}: {str(phase_error)}"
+                    )
+                    continue
+            
+            # Sort phases: active phases first, then by duration (ascending)
+            phase_data.sort(key=lambda x: (not x["isActive"], x["totalDuration"]))
             
             return jsonify({
                 "status": True,
-                "satus_code": 200,
-                "message":"Success",
+                "status_code": 200,
+                "message": "Success",
                 "data": phase_data
             })
-        
+            
         except Exception as e:
             traceback.print_exc()
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
