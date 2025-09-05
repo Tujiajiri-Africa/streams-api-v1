@@ -321,7 +321,7 @@ def home():
         'status': 'Active'
     })
 
-@app.route('/api/v2/presale/phase/<int:id>/info', methods=['GET'])
+@app.route('/api/v1/presale/phase/<int:id>/info', methods=['GET'])
 @only_when_authenticated
 def get_presale_phase_details(id):
     return presale_service.get_presale_phase_details(phase_id=int(id))
