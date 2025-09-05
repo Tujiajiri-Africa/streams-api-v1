@@ -124,7 +124,9 @@ class AjiraPayPresaleService(object):
                 bonus_percentage = presale_phase[3] / 100
                 duration = presale_phase[4]
                 start_time = presale_phase[5]
-                is_active = presale_phase[6]
+                usd_raised = presale_phase[6] / ( 10 ** token_decimals) if float(presale_phase[6]) > 0 else 0
+                total_contributors = presale_phase[7]
+                is_active = presale_phase[8]
 
                 percentage_sold = (int(total_tokens_sold) / int(allocation)) * 100 if int(total_tokens_sold) > 0 else 0
                 
@@ -136,7 +138,9 @@ class AjiraPayPresaleService(object):
                     "totalDuration": duration,
                     "startTime": start_time,
                     "isActive": is_active,
-                    "progress": percentage_sold
+                    "progress": percentage_sold,
+                    "totalContributors": total_contributors,
+                    "totalUSDRaised": usd_raised
                 }
             
                 return jsonify({
@@ -259,14 +263,17 @@ class AjiraPayPresaleService(object):
                     
                     presale_phase = presale_contract.functions.getPhaseInfo(phase_id).call()
                     
-                    price = presale_phase[0] / token_divisor
+                    price = presale_phase[0] / token_divisor 
                     allocation = presale_phase[1] / token_divisor
                     total_tokens_sold_raw = presale_phase[2]
                     total_tokens_sold = total_tokens_sold_raw / token_divisor if total_tokens_sold_raw > 0 else 0
+
                     bonus_percentage = presale_phase[3] / 100
                     duration = presale_phase[4]
                     start_time = presale_phase[5]
-                    is_active = presale_phase[6]
+                    usd_raised = presale_phase[6] / token_divisor if float(presale_phase[6]) > 0 else 0
+                    total_contributors = presale_phase[7]
+                    is_active = presale_phase[8]
 
                     progress = (total_tokens_sold / allocation * 100) if total_tokens_sold > 0 and allocation > 0 else 0
                     
@@ -280,7 +287,9 @@ class AjiraPayPresaleService(object):
                         "startTime": start_time,
                         "isActive": is_active,
                         "progress": progress,
-                        "name": get_phase_name(phase_id=phase_id)
+                        "name": get_phase_name(phase_id=phase_id),
+                        "totalContributors": total_contributors,
+                        "totalUSDRaised": usd_raised
                     }
 
                     phase_data.append(presale_data)
