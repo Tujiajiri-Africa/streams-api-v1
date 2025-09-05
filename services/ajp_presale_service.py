@@ -37,7 +37,7 @@ class AjiraPayPresaleService(object):
                 start_time = presale_phase[5]
                 is_active = presale_phase[6]
                 
-                presale_data = jsonify({
+                presale_data = {
                     "price": price,
                     "allocation": allocation,
                     "totalTokensSold": total_tokens_sold,
@@ -45,7 +45,7 @@ class AjiraPayPresaleService(object):
                     "totalDuration": duration,
                     "startTime": start_time,
                     "isActive": is_active
-                })
+                }
             
                 return jsonify({
                     'message': 'Success',
