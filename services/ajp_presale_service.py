@@ -150,3 +150,73 @@ class AjiraPayPresaleService(object):
                 'status_code': 500,
                 'data': None
             })
+
+    @staticmethod
+    def get_user_position(address):
+        if not address or address is None:
+            return jsonify({
+                'message': 'Invalid user wallet address',
+                'status': False,
+                'status_code': 400,
+                'data': None
+            })
+        
+        decimals = 18
+        usdc_decimals = 6
+        usdt_decimals = 6
+
+        try:
+            presale_contract = web3_service.get_ajp_linea_presale_contract()
+            if presale_contract is None:
+                return jsonify({
+                    'message': 'Presale contract not configured',
+                    'status': False,
+                    'status_code': 400,
+                    'data': None
+                })
+
+            user_position = presale_contract.functions.getUserInfo(address).call()
+
+            if user_position is None:
+                return jsonify({
+                    'message': 'User position not found',
+                    'status': False,
+                    'status_code': 400,
+                    'data': None
+                })
+
+            total_usd_contributed = user_position[0]
+            total_eth_contributed = user_position[1]
+            total_usdc_contributed = user_position[2]
+            total_usdt_contributed = user_position[3]
+            total_tokens_bought = user_position[4]
+            total_token_bonuses = user_position[5]
+            total_claimed_tokens = user_position[6]
+            is_whitelisted = user_position[7]
+
+            buyer_position_data = {
+                "totalUsdContributed": float(total_usd_contributed) / (10 ** decimals) if float(total_usd_contributed) > 0 else 0,
+                "totalEthContributed": float(total_eth_contributed) / (10 ** decimals) if float(total_eth_contributed) > 0 else 0,
+                "totalUsdcContributed": float(total_usdc_contributed) / (10 ** usdc_decimals) if float(total_usdc_contributed) > 0 else 0,
+                "totalUsdtContributed": float(total_usdt_contributed) / (10 ** usdt_decimals) if float(total_usdt_contributed) > 0 else 0,
+                "totalTokensBought": float(total_tokens_bought) / (10 ** decimals) if float(total_tokens_bought) > 0 else 0,
+                "totalTokenBonuses": float(total_token_bonuses) / (10 ** decimals) if float(total_token_bonuses) > 0 else 0,
+                "totalTokensClaimed": float(total_claimed_tokens) / (10 ** decimals) if float(total_claimed_tokens) > 0 else 0,
+                "isWhitelisted": is_whitelisted
+            }
+
+            return jsonify({
+                "status": True,
+                "status_code": 200,
+                "message": "Success",
+                "data": buyer_position_data
+            })
+        except Exception as e:
+            traceback.print_exc()
+            logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
+            return jsonify({
+                'message': "Internal server error on fetching buyer position",
+                'status': False,
+                'status_code': 500,
+                'data': None
+            })
