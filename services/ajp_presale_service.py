@@ -11,6 +11,17 @@ import traceback
 logger_service = LoggerService()
 web3_service = Web3Service()
 
+def get_phase_name(phase_id):
+    if phase_id not in AjiraPayStreamConsts.VALID_PRESALE_PHASES:
+        return "unknown"
+        
+    if phase_id == 0:
+        return "Whitelist Phase"
+    elif phase_id == 1:
+        return "Public Phase Round 1"
+    else:
+        return "Final Public Phase"
+
 @singleton
 class AjiraPayPresaleService(object):
     @staticmethod
@@ -268,7 +279,8 @@ class AjiraPayPresaleService(object):
                         "totalDuration": duration,
                         "startTime": start_time,
                         "isActive": is_active,
-                        "progress": progress
+                        "progress": progress,
+                        "name": get_phase_name(phase_id=phase_id)
                     }
 
                     phase_data.append(presale_data)
