@@ -64,7 +64,7 @@ class AjiraPayPresaleService(object):
             traceback.print_exc()
             logger_service.send_error_message_to_slack('@everyone ' + traceback.format_exc())
             return jsonify({
-                'message': e,
+                'message': traceback.format_exc(),
                 'status': False,
                 'status_code': 500,
                 'data': None
