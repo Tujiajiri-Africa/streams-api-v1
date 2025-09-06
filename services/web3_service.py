@@ -46,6 +46,9 @@ from artifacts.abis.linea_presale.linea_presale_contract import linea_presale_co
 #V2 presale contract on Linea
 from artifacts.abis.linea_presale.presale_v2.v2_presale_contract_abi import v2_presale_contract_abi
 
+#V3 presale contract on Linea
+from artifacts.abis.linea_presale.presale_v3.v3_presale_contract_abi import v3_presale_contract_abi
+
 #V2 from subgraph
 from artifacts.abis.linea_testnet_stream_v2_from_subgraph import linea_testnet_stream_v2_abi_from_subgraph
 from artifacts.abis.linea_mainnet_v2_stream_contract_abi_with_subgraph_implementation import linea_mainnet_v2_stream_abi_from_subgraph
@@ -676,8 +679,8 @@ class Web3Service(object):
             web3_service = Web3Service.get_web3_service_by_chain(chain=AjiraPayStreamConsts.LINEA_MAINNET_CHAIN_ID)
             if web3_service is not None:
                 linea_presale_contract = web3_service.eth.contract(
-                        address=AjiraPayStreamConsts.AJP_PRESALE_LINEA_V2_CONTRACT_ADDRESS,
-                        abi=v2_presale_contract_abi
+                        address=AjiraPayStreamConsts.AJP_PRESALE_LINEA_V3_CONTRACT_ADDRESS,
+                        abi=v3_presale_contract_abi
                 )
                 
                 return linea_presale_contract
