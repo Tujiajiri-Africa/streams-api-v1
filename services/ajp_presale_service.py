@@ -16,11 +16,11 @@ def get_phase_name(phase_id):
         return "unknown"
         
     if phase_id == 0:
-        return "Whitelist Phase"
-    elif phase_id == 1:
         return "Public Phase Round 1"
+    elif phase_id == 1:
+        return "Public Phase Round 2"
     else:
-        return "Final Public Phase"
+        return "Final Public Round"
 
 @singleton
 class AjiraPayPresaleService(object):
