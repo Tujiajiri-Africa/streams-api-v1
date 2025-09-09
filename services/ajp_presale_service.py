@@ -302,7 +302,7 @@ class AjiraPayPresaleService(object):
                     continue
             
             # Sort phases: active phases first, then by duration (ascending)
-            phase_data.sort(key=lambda x: (not x["isActive"], x["totalDuration"]))
+            phase_data.sort(key=lambda x: (not x["isActive"], x["phaseId"]))
             
             return jsonify({
                 "status": True,
