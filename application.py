@@ -46,7 +46,7 @@ mpesa_service = MpesaService()
 api_service = ApiService()
 presale_service = AjiraPayPresaleService()
 
-headers = [
+headers = [ 
     'Access-Control-Allow-Headers',
     'Content-Type',
     'Authorization',
